@@ -3,7 +3,7 @@ AI-generated implementation and tests; see MAIN-EVENT.md for attribution.
 
 Upstream release: llvmorg-23.1.6
 Original upstream commit: 5b10d2d74929eae78912771222c9855af97496f4
-Flags: -std=c++26 -fmain-event
+Flags: -std=c++26 -fthe-main-event
 Native/integration validation: 51 integration tests; 20 native Clang regression files.
 Generated compiler/case checks passed: 293
 Seeds: 0x4d41494e, 0xc0ffee; second seed compiled at -O2.
@@ -18,3 +18,7 @@ Listing manifest SHA256: ceb05ca88d1a608c80c720500f880baf35007e084f83960fd8f706d
 
 Validation was performed on the original working builds before this snapshot publication.
 The compiler implementation and test files below are identical to those tested sources.
+
+Switch rename validation (2026-11-28):
+51 Clang integration checks and 9 feature regression files passed.
+Both compiler builds ran sequentially with an eight-job limit.
