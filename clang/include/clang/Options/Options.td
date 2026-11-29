@@ -3143,9 +3143,9 @@ defm keep_system_includes : BoolFOption<"keep-system-includes",
           "is not guaranteed.\n\nOnly valid with -E.">,
   NegFlag<SetFalse>>;
 
-def fmain_event : Flag<["-"], "fmain-event">, Group<f_Group>,
+def fmain_event : Flag<["-"], "fthe-main-event">, Group<f_Group>,
   Visibility<[ClangOption, CC1Option]>,
-  HelpText<"Enable experimental main argument initialization">,
+  HelpText<"Enable experimental argument binding for main">,
   MarshallingInfoFlag<LangOpts<"MainEvent">>;
 def ffreestanding : Flag<["-"], "ffreestanding">, Group<f_Group>,
   Visibility<[ClangOption, CC1Option]>,

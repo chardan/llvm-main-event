@@ -1,9 +1,9 @@
-// RUN: %clang_cc1 -std=c++26 -fmain-event -fsyntax-only -verify %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DUNNAMED -fsyntax-only -verify %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DNODISCARD -fsyntax-only -verify %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DEXPRESSION -fsyntax-only -verify -verify-ignore-unexpected=note %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DHEADER_SCOPE -fsyntax-only -verify %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DHEADER_GLOBAL -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DUNNAMED -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DNODISCARD -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DEXPRESSION -fsyntax-only -verify -verify-ignore-unexpected=note %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DHEADER_SCOPE -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DHEADER_GLOBAL -fsyntax-only -verify %s
 
 #if defined(HEADER_SCOPE)
 struct Arguments { Arguments(char **, char **) {} };

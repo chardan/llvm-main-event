@@ -20,8 +20,7 @@ The imported tree exactly matches upstream. Earlier upstream history is not
 included. The import commit records the original revision and preserves all
 upstream license and copyright files.
 
-The current compiler option is **`-std=c++26 -fmain-event`**. The proposed
-spelling `-fthe-main-event` has not yet been applied to the implementation.
+The experimental compiler option is **`-std=c++26 -fthe-main-event`**.
 
 ## Build, test, and proposal
 

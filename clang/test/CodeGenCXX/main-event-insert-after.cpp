@@ -1,4 +1,4 @@
-// RUN: %clang_cc1 -std=c++26 -fmain-event -emit-llvm -o - %s | FileCheck %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -emit-llvm -o - %s | FileCheck %s
 
 // This API is independent of the standard library and its container types.
 struct Sink {

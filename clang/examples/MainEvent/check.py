@@ -23,7 +23,7 @@ class MainEventTests(unittest.TestCase):
         executable = self.directory / "test"
         command = [self.compiler, "--driver-mode=g++", "-std=c++26"]
         if enabled:
-            command.append("-fmain-event")
+            command.append("-fthe-main-event")
         if syntax_only:
             command.append("-fsyntax-only")
         command += list(extra_flags)
@@ -415,7 +415,7 @@ class MainEventTests(unittest.TestCase):
                 empty.write_text("")
                 executable = self.directory / "from-pch"
                 command = [self.compiler, "--driver-mode=g++", "-std=c++26",
-                           "-fmain-event"]
+                           "-fthe-main-event"]
                 result = subprocess.run(
                     [*command, "-x", "c++-header", str(header), "-o", str(pch)],
                     text=True, capture_output=True,
@@ -713,7 +713,7 @@ class MainEventTests(unittest.TestCase):
                 source.write_text(definition)
                 executable = self.directory / "entry"
                 command = [self.compiler, "--driver-mode=g++", "-std=c++26",
-                           "-fmain-event"]
+                           "-fthe-main-event"]
                 result = subprocess.run(
                     [*command, "-x", "c++-header", str(header), "-o", str(pch)],
                     text=True, capture_output=True,

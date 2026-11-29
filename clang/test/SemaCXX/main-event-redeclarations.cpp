@@ -1,12 +1,12 @@
-// RUN: %clang_cc1 -std=c++26 -fmain-event -fsyntax-only -verify %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DDIFFERENT_TYPES -fsyntax-only -verify %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DAFTER_DEFINITION -fsyntax-only -verify %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DNATIVE_FIRST -fsyntax-only -verify %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DNATIVE_SECOND -fsyntax-only -verify %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DOBJECT_MATCH -fsyntax-only -verify %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DOBJECT_MISMATCH -fsyntax-only -verify %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DOBJECT_NATIVE -fsyntax-only -verify %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DOBJECT_TYPE -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DDIFFERENT_TYPES -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DAFTER_DEFINITION -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DNATIVE_FIRST -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DNATIVE_SECOND -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DOBJECT_MATCH -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DOBJECT_MISMATCH -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DOBJECT_NATIVE -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DOBJECT_TYPE -fsyntax-only -verify %s
 
 struct A {
   A(char **, char **) {}

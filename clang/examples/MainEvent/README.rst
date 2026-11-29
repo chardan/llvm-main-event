@@ -1,7 +1,7 @@
 The main() Event experiment
 ==========================
 
-This branch implements experimental C++ forms behind ``-fmain-event``:
+This branch implements experimental C++ forms behind ``-fthe-main-event``:
 
 * ``int main(T args)`` generates a local declaration equivalent to
   ``T args(argv, argv + argc);`` at the start of the body.
@@ -82,7 +82,7 @@ From the llvm-project directory, check for any other active compiler/build
 before starting. Keep one build active and limit it to eight jobs::
 
   nice -n 10 ninja -C build-main -j8 clang FileCheck not count llvm-config
-  build-main/bin/clang++ -std=c++26 -fmain-event \
+  build-main/bin/clang++ -std=c++26 -fthe-main-event \
     clang/examples/MainEvent/construct.cpp -o build-main/main-event-construct
   build-main/main-event-construct alpha "beta gamma"
 

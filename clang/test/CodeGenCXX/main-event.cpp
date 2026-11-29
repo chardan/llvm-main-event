@@ -1,5 +1,5 @@
-// RUN: %clang_cc1 -std=c++26 -fmain-event -emit-llvm -o - %s | FileCheck %s --check-prefix=CONSTRUCT
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DINVOKE -emit-llvm -o - %s | FileCheck %s --check-prefix=INVOKE
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -emit-llvm -o - %s | FileCheck %s --check-prefix=CONSTRUCT
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DINVOKE -emit-llvm -o - %s | FileCheck %s --check-prefix=INVOKE
 
 extern "C" void user_body() noexcept;
 

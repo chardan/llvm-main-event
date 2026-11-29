@@ -1,7 +1,7 @@
-// RUN: %clang_cc1 -std=c++26 -fmain-event -fsyntax-only -verify %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DTYPE -fsyntax-only -verify %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DSTATIC -fsyntax-only -verify %s
-// RUN: %clang_cc1 -std=c++26 -fmain-event -DGLOBAL -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DTYPE -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DSTATIC -fsyntax-only -verify %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -DGLOBAL -fsyntax-only -verify %s
 // expected-no-diagnostics
 
 namespace app {

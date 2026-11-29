@@ -16,7 +16,7 @@ From the shared workspace, check both compilers and the current proposal::
 
 Either compiler option can be omitted. The GCC copy of the driver is
 ``gcc-main-event/contrib/main-event/verify.py`` and accepts the same options.
-The driver currently defaults to ``-fmain-event``; ``--feature-flag=...``
+The driver currently defaults to ``-fthe-main-event``; ``--feature-flag=...``
 selects another spelling when testing a renamed compiler option.
 
 Run one driver at a time. It compiles and executes each case sequentially,

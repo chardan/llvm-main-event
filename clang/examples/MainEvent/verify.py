@@ -610,7 +610,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clang", type=Path)
     parser.add_argument("--gxx", type=Path)
-    parser.add_argument("--feature-flag", default="-fmain-event")
+    parser.add_argument("--feature-flag", default="-fthe-main-event")
     parser.add_argument("--proposal", type=Path)
     parser.add_argument("--seed", type=lambda s: int(s, 0), default=0x4D41494E)
     parser.add_argument("--random-cases", type=int, default=64)

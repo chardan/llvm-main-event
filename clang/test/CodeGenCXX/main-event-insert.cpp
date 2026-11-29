@@ -1,4 +1,4 @@
-// RUN: %clang_cc1 -std=c++26 -fmain-event -emit-llvm -o - %s | FileCheck %s
+// RUN: %clang_cc1 -std=c++26 -fthe-main-event -emit-llvm -o - %s | FileCheck %s
 
 // Minimal declarations make the injected library calls visible without a
 // dependency on a particular standard library implementation.
