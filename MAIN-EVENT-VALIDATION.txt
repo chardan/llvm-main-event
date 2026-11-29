@@ -26,10 +26,10 @@ Compiler Explorer package and integration status
 
 Clang CE build and runtime packaging passed in the official CE Ubuntu image
 (2088.1 seconds, six build jobs, 32 GiB memory cap, no container swap).
-The relocated archive passed all 51 integration checks, 255 generated/proposal
+The relocated archive passed all 51 integration checks, 255 generated and example
 checks (18 contract cases unsupported), and 61 second-seed checks at -O2
-(3 contract cases unsupported). All 23 supported proposal test units passed;
-the two proposal contract units remain unsupported in this Clang checkout.
+(3 contract cases unsupported). All 23 supported example test units passed;
+the two contract example units remain unsupported in this Clang checkout.
 The runnable object examples now use std::as_const(range), preserving const
 iteration with this libc++ and with libstdc++.
 

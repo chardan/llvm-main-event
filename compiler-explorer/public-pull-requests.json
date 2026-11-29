@@ -9,13 +9,16 @@
     "head_sha": "ecf86206f497f1b40424cdf482040ccc176b148a",
     "base": "main",
     "title": "[Experimental] Build the experimental Clang argument-binding implementation",
-    "body_sha256": "16ed80dbcd352bd97eea792ec0fb2c273b006d8120670cb7cf809715789a4430",
+    "body_sha256": "6fd8e576acb97e831778970a10f98e4bf4b6f115dda86688e367e56019e25994",
     "experimental_disclosure_verified": true,
     "ai_disclosure_verified": true,
     "changed_files_verified": [
       "build/build.sh"
     ],
-    "mergeable_at_verification": true
+    "mergeable_at_verification": true,
+    "self_contained_feature_description_verified": true,
+    "public_status_wording_verified": true,
+    "no_specification_document_references_verified": true
   },
   {
     "repository": "compiler-explorer/gcc-builder",
@@ -27,13 +30,16 @@
     "head_sha": "7cad976b99829fe31d29b5f37c88fd31f20e309d",
     "base": "main",
     "title": "[Experimental] Build the experimental GCC argument-binding implementation",
-    "body_sha256": "a1480fd9e81a2e26c7d249cbe43799f37d8083e28c7d28d354723f3e82dea154",
+    "body_sha256": "a99c36cf27fe835d8d7268bfc877579962dd384707753b067318d6544945976a",
     "experimental_disclosure_verified": true,
     "ai_disclosure_verified": true,
     "changed_files_verified": [
       "build/build.sh"
     ],
-    "mergeable_at_verification": true
+    "mergeable_at_verification": true,
+    "self_contained_feature_description_verified": true,
+    "public_status_wording_verified": true,
+    "no_specification_document_references_verified": true
   },
   {
     "repository": "compiler-explorer/compiler-workflows",
@@ -45,7 +51,7 @@
     "head_sha": "f23334146a647fb0fcf75f8be66f752ca3152851",
     "base": "main",
     "title": "[Experimental] Schedule both experimental argument-binding compiler builds",
-    "body_sha256": "ad329484fbef4f72b9441cbe958924cf8bc1932ca3adc5e6e8bfa2e3ca6caaa9",
+    "body_sha256": "cd038a95d49e89ca81df6c72bdfdc81cb496d97e7d584e736a42efe255f005b1",
     "experimental_disclosure_verified": true,
     "ai_disclosure_verified": true,
     "changed_files_verified": [
@@ -54,7 +60,10 @@
       "build-status.md",
       "compilers.yaml"
     ],
-    "mergeable_at_verification": true
+    "mergeable_at_verification": true,
+    "self_contained_feature_description_verified": true,
+    "public_status_wording_verified": true,
+    "no_specification_document_references_verified": true
   },
   {
     "repository": "compiler-explorer/infra",
@@ -66,13 +75,16 @@
     "head_sha": "0eda004afeaaf780201e7772971c12c45c8526c2",
     "base": "main",
     "title": "[Experimental] Install both experimental argument-binding compiler packages",
-    "body_sha256": "5a68a937b6214fba9c605158ac16d4e07ff30de727a8c2d0b19454c13fce13a5",
+    "body_sha256": "0cbf7c0e16a9f2dbc07f21cac46adb958747309681c9b32a8fadabb1f2833d85",
     "experimental_disclosure_verified": true,
     "ai_disclosure_verified": true,
     "changed_files_verified": [
       "bin/yaml/cpp.yaml"
     ],
-    "mergeable_at_verification": true
+    "mergeable_at_verification": true,
+    "self_contained_feature_description_verified": true,
+    "public_status_wording_verified": true,
+    "no_specification_document_references_verified": true
   },
   {
     "repository": "compiler-explorer/compiler-explorer",
@@ -84,12 +96,15 @@
     "head_sha": "6822f83d95187cc050729975560b1701c9706e5a",
     "base": "main",
     "title": "[Experimental] Expose experimental argument binding for main in C++ compiler selection",
-    "body_sha256": "2b5ae876625fcf6989afadb45007f448c237dac3d789ff51239727da39671208",
+    "body_sha256": "65b095ea6a54a87e6d0aa40847bc1ace58414967ba5776033c941c73200cbc79",
     "experimental_disclosure_verified": true,
     "ai_disclosure_verified": true,
     "changed_files_verified": [
       "etc/config/c++.amazon.properties"
     ],
-    "mergeable_at_verification": true
+    "mergeable_at_verification": true,
+    "self_contained_feature_description_verified": true,
+    "public_status_wording_verified": true,
+    "no_specification_document_references_verified": true
   }
 ]
