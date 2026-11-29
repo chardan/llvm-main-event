@@ -2,6 +2,7 @@
 #include <print>
 #include <ranges>
 #include <string>
+#include <utility>
 #include <vector>
 
 struct ArgumentParser {
@@ -13,7 +14,7 @@ struct ArgumentParser {
 int main(arguments) {
   std::println("{} arguments (including the program name)",
                std::ranges::distance(arguments.values));
-  std::ranges::for_each(arguments.values | std::views::as_const |
-                            std::views::drop(1),
-                        [](const auto &arg) { std::println("{}", arg); });
+  std::ranges::for_each(
+      std::as_const(arguments.values) | std::views::drop(1),
+      [](const auto &arg) { std::println("{}", arg); });
 }
