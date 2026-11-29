@@ -60,5 +60,100 @@
       "reconstructed_tree": "7670176fd0d8692b3477c4ef6d0407bf87d5e458",
       "matches": true
     }
+  ],
+  "public_integration_prs": [
+    {
+      "repository": "compiler-explorer/clang-builder",
+      "number": 129,
+      "url": "https://github.com/compiler-explorer/clang-builder/pull/129",
+      "draft": true,
+      "public": true,
+      "head_repository": "chardan/clang-builder",
+      "head_sha": "ecf86206f497f1b40424cdf482040ccc176b148a",
+      "base": "main",
+      "title": "[Experimental] Build the experimental Clang argument-binding implementation",
+      "body_sha256": "16ed80dbcd352bd97eea792ec0fb2c273b006d8120670cb7cf809715789a4430",
+      "experimental_disclosure_verified": true,
+      "ai_disclosure_verified": true,
+      "changed_files_verified": [
+        "build/build.sh"
+      ],
+      "mergeable_at_verification": true
+    },
+    {
+      "repository": "compiler-explorer/gcc-builder",
+      "number": 66,
+      "url": "https://github.com/compiler-explorer/gcc-builder/pull/66",
+      "draft": true,
+      "public": true,
+      "head_repository": "chardan/gcc-builder",
+      "head_sha": "7cad976b99829fe31d29b5f37c88fd31f20e309d",
+      "base": "main",
+      "title": "[Experimental] Build the experimental GCC argument-binding implementation",
+      "body_sha256": "a1480fd9e81a2e26c7d249cbe43799f37d8083e28c7d28d354723f3e82dea154",
+      "experimental_disclosure_verified": true,
+      "ai_disclosure_verified": true,
+      "changed_files_verified": [
+        "build/build.sh"
+      ],
+      "mergeable_at_verification": true
+    },
+    {
+      "repository": "compiler-explorer/compiler-workflows",
+      "number": 99,
+      "url": "https://github.com/compiler-explorer/compiler-workflows/pull/99",
+      "draft": true,
+      "public": true,
+      "head_repository": "chardan/compiler-workflows",
+      "head_sha": "f23334146a647fb0fcf75f8be66f752ca3152851",
+      "base": "main",
+      "title": "[Experimental] Schedule both experimental argument-binding compiler builds",
+      "body_sha256": "ad329484fbef4f72b9441cbe958924cf8bc1932ca3adc5e6e8bfa2e3ca6caaa9",
+      "experimental_disclosure_verified": true,
+      "ai_disclosure_verified": true,
+      "changed_files_verified": [
+        ".github/workflows/build-daily-clang_main_event.yml",
+        ".github/workflows/build-daily-gcc_main_event.yml",
+        "build-status.md",
+        "compilers.yaml"
+      ],
+      "mergeable_at_verification": true
+    },
+    {
+      "repository": "compiler-explorer/infra",
+      "number": 2642,
+      "url": "https://github.com/compiler-explorer/infra/pull/2642",
+      "draft": true,
+      "public": true,
+      "head_repository": "chardan/infra",
+      "head_sha": "0eda004afeaaf780201e7772971c12c45c8526c2",
+      "base": "main",
+      "title": "[Experimental] Install both experimental argument-binding compiler packages",
+      "body_sha256": "5a68a937b6214fba9c605158ac16d4e07ff30de727a8c2d0b19454c13fce13a5",
+      "experimental_disclosure_verified": true,
+      "ai_disclosure_verified": true,
+      "changed_files_verified": [
+        "bin/yaml/cpp.yaml"
+      ],
+      "mergeable_at_verification": true
+    },
+    {
+      "repository": "compiler-explorer/compiler-explorer",
+      "number": 9714,
+      "url": "https://github.com/compiler-explorer/compiler-explorer/pull/9714",
+      "draft": true,
+      "public": true,
+      "head_repository": "chardan/compiler-explorer",
+      "head_sha": "6822f83d95187cc050729975560b1701c9706e5a",
+      "base": "main",
+      "title": "[Experimental] Expose experimental argument binding for main in C++ compiler selection",
+      "body_sha256": "2b5ae876625fcf6989afadb45007f448c237dac3d789ff51239727da39671208",
+      "experimental_disclosure_verified": true,
+      "ai_disclosure_verified": true,
+      "changed_files_verified": [
+        "etc/config/c++.amazon.properties"
+      ],
+      "mergeable_at_verification": true
+    }
   ]
 }

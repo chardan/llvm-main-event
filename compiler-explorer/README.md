@@ -13,5 +13,11 @@ packaged libc++. GCC contracts additionally need `-fcontracts`.
 
 See [validation status](VALIDATION.md): Clang package checks passed; GCC package
 and local CE API checks are pending. The source repositories remain private.
-No public upstream integration PRs or godbolt.org deployment have been made.
-CE source access, public submission, review and deployment remain outstanding.
+Five public integration draft PRs are open, listed below. CE source access,
+review and deployment remain outstanding. Nothing has been deployed on godbolt.org.
+
+- [compiler-explorer/clang-builder#129](https://github.com/compiler-explorer/clang-builder/pull/129)
+- [compiler-explorer/gcc-builder#66](https://github.com/compiler-explorer/gcc-builder/pull/66)
+- [compiler-explorer/compiler-workflows#99](https://github.com/compiler-explorer/compiler-workflows/pull/99)
+- [compiler-explorer/infra#2642](https://github.com/compiler-explorer/infra/pull/2642)
+- [compiler-explorer/compiler-explorer#9714](https://github.com/compiler-explorer/compiler-explorer/pull/9714)
