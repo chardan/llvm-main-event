@@ -36,3 +36,7 @@ option so that the checked listings match the included manifest.
 
 GitHub Actions is disabled for this private prototype copy. The inherited
 upstream workflow files are preserved; the recorded validation ran locally.
+
+## Compiler Explorer integration
+
+See the [private integration review bundle](compiler-explorer/README.md) for the five prepared CE patches, proposed PR descriptions and validation status.

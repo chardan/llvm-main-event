@@ -1,0 +1,64 @@
+{
+  "status": "Clang package validated; GCC and API pending",
+  "feature_options": "-std=c++26 -fthe-main-event",
+  "clang": {
+    "source_revision": "88d26c1361b179bd79809e19428e27d35e195dcb",
+    "archive": "clang-main-event-trunk-20261129.tar.xz",
+    "archive_sha256": "ea25b9824b4a6701b8dcf40c8e3574c9f49d87959107076e396e22bb2e059750",
+    "image_id": "sha256:e13a011df51192492557eee740820e3ce4bf5192a78d31b97fd721c908c3aeec",
+    "integration_checks": 51,
+    "suites": {
+      "generated": {
+        "seed": 1296124238,
+        "counts": {
+          "pass": 255,
+          "unsupported-contracts": 18
+        }
+      },
+      "optimized": {
+        "seed": 12648430,
+        "counts": {
+          "pass": 61,
+          "unsupported-contracts": 3
+        }
+      }
+    }
+  },
+  "integration_patch_checks": [
+    {
+      "repository": "compiler-explorer/clang-builder",
+      "base": "f2b9c698f46fa63ad3f3aae74f4a1bd6a51ba3c5",
+      "head": "ecf86206f497f1b40424cdf482040ccc176b148a",
+      "reconstructed_tree": "9aea2649f51f72a2ac221421830b6ad38787f772",
+      "matches": true
+    },
+    {
+      "repository": "compiler-explorer/gcc-builder",
+      "base": "038ca2bee6f83ffe47064c2b6cf15089a1f0fa5d",
+      "head": "7cad976b99829fe31d29b5f37c88fd31f20e309d",
+      "reconstructed_tree": "20c8188e5ad758433d88fed3822dd75db04be8af",
+      "matches": true
+    },
+    {
+      "repository": "compiler-explorer/compiler-workflows",
+      "base": "1da506071c45e8b95b6055b57edaab9ac78db700",
+      "head": "f23334146a647fb0fcf75f8be66f752ca3152851",
+      "reconstructed_tree": "47632f1e2b8660665c4712393c02a51659dce36f",
+      "matches": true
+    },
+    {
+      "repository": "compiler-explorer/infra",
+      "base": "f26ace8a3e50a6dfeec1d1dc1030b6203a29357f",
+      "head": "0eda004afeaaf780201e7772971c12c45c8526c2",
+      "reconstructed_tree": "6e832301716898063f60c7f7ed8a1769a193f74c",
+      "matches": true
+    },
+    {
+      "repository": "compiler-explorer/compiler-explorer",
+      "base": "9feaf29f79c21e0cf346612f689d549e1e07f995",
+      "head": "6822f83d95187cc050729975560b1701c9706e5a",
+      "reconstructed_tree": "7670176fd0d8692b3477c4ef6d0407bf87d5e458",
+      "matches": true
+    }
+  ]
+}
