@@ -1,29 +1,168 @@
 {
-  "status": "Clang package validated; GCC and API pending",
   "feature_options": "-std=c++26 -fthe-main-event",
-  "clang": {
-    "source_revision": "88d26c1361b179bd79809e19428e27d35e195dcb",
-    "archive": "clang-main-event-trunk-20261129.tar.xz",
-    "archive_sha256": "ea25b9824b4a6701b8dcf40c8e3574c9f49d87959107076e396e22bb2e059750",
-    "image_id": "sha256:e13a011df51192492557eee740820e3ce4bf5192a78d31b97fd721c908c3aeec",
-    "integration_checks": 51,
-    "suites": {
-      "generated": {
-        "seed": 1296124238,
-        "counts": {
-          "pass": 255,
-          "unsupported-contracts": 18
+  "packages": {
+    "clang": {
+      "source_revision": "88d26c1361b179bd79809e19428e27d35e195dcb",
+      "archive": "clang-main-event-trunk-20261129.tar.xz",
+      "archive_sha256": "ea25b9824b4a6701b8dcf40c8e3574c9f49d87959107076e396e22bb2e059750",
+      "image_id": "sha256:e13a011df51192492557eee740820e3ce4bf5192a78d31b97fd721c908c3aeec",
+      "build_seconds": 2088.1,
+      "integration_checks_passed": 51,
+      "suites": {
+        "generated": {
+          "seed": 1296124238,
+          "counts": {
+            "pass": 255,
+            "unsupported-contracts": 18
+          },
+          "compile_attempts": 487,
+          "example_counts": {
+            "pass": 23,
+            "unsupported-contracts": 2
+          }
+        },
+        "optimized": {
+          "seed": 12648430,
+          "counts": {
+            "pass": 61,
+            "unsupported-contracts": 3
+          },
+          "compile_attempts": 122,
+          "example_counts": {}
         }
       },
-      "optimized": {
-        "seed": 12648430,
-        "counts": {
-          "pass": 61,
-          "unsupported-contracts": 3
+      "runtime_image": "compilerexplorer/clang-builder:latest"
+    },
+    "gcc": {
+      "source_revision": "283a3770a60bb64f6a7f0947ebb224b20f474c10",
+      "archive": "gcc-main-event-trunk-20261129.tar.xz",
+      "archive_sha256": "75ba3cd9a9f315248a60c6ad3fab45961256146bbab631399d290342bada66ad",
+      "image_id": "sha256:e13a011df51192492557eee740820e3ce4bf5192a78d31b97fd721c908c3aeec",
+      "build_seconds": 469.7,
+      "integration_checks_passed": 58,
+      "suites": {
+        "generated": {
+          "seed": 1296124238,
+          "counts": {
+            "pass": 273
+          },
+          "compile_attempts": 521,
+          "example_counts": {
+            "pass": 25
+          }
+        },
+        "optimized": {
+          "seed": 12648430,
+          "counts": {
+            "pass": 64
+          },
+          "compile_attempts": 128,
+          "example_counts": {}
         }
-      }
+      },
+      "runtime_image": "compilerexplorer/clang-builder:latest"
     }
   },
+  "ce_api_checks": [
+    {
+      "compiler": "clang_main_event",
+      "case": "construct",
+      "passed": true
+    },
+    {
+      "compiler": "clang_main_event",
+      "case": "invoke",
+      "passed": true
+    },
+    {
+      "compiler": "clang_main_event",
+      "case": "insert-existing",
+      "passed": true
+    },
+    {
+      "compiler": "clang_main_event",
+      "case": "noncopyable-const",
+      "passed": true
+    },
+    {
+      "compiler": "clang_main_event",
+      "case": "function-try",
+      "passed": true
+    },
+    {
+      "compiler": "clang_main_event",
+      "case": "classic",
+      "passed": true
+    },
+    {
+      "compiler": "clang_main_event",
+      "case": "invalid-reference",
+      "passed": true
+    },
+    {
+      "compiler": "clang_main_event",
+      "case": "assembly",
+      "passed": true
+    },
+    {
+      "compiler": "gcc_main_event",
+      "case": "construct",
+      "passed": true
+    },
+    {
+      "compiler": "gcc_main_event",
+      "case": "invoke",
+      "passed": true
+    },
+    {
+      "compiler": "gcc_main_event",
+      "case": "insert-existing",
+      "passed": true
+    },
+    {
+      "compiler": "gcc_main_event",
+      "case": "noncopyable-const",
+      "passed": true
+    },
+    {
+      "compiler": "gcc_main_event",
+      "case": "function-try",
+      "passed": true
+    },
+    {
+      "compiler": "gcc_main_event",
+      "case": "classic",
+      "passed": true
+    },
+    {
+      "compiler": "gcc_main_event",
+      "case": "invalid-reference",
+      "passed": true
+    },
+    {
+      "compiler": "gcc_main_event",
+      "case": "assembly",
+      "passed": true
+    }
+  ],
+  "images": [
+    {
+      "kind": "clang",
+      "tag": "compilerexplorer/clang-builder:latest",
+      "id": "sha256:e13a011df51192492557eee740820e3ce4bf5192a78d31b97fd721c908c3aeec",
+      "repository_digests": [
+        "compilerexplorer/clang-builder@sha256:c4bb974cca8d272a568e3e02c73eca5bdad38a5c86edf2d5e73ba80d4b63e81f"
+      ]
+    },
+    {
+      "kind": "gcc",
+      "tag": "compilerexplorer/gcc-builder:latest",
+      "id": "sha256:b20e3c3e7ce09e5220e7759ba5092deb6e521f1e0fbdcd3ce9f4d0e7bf3eb950",
+      "repository_digests": [
+        "compilerexplorer/gcc-builder@sha256:36cce8a5b2d59fd69cfbd155eee581199e3f821086da20887ddb2f5ac3db0a35"
+      ]
+    }
+  ],
   "integration_patch_checks": [
     {
       "repository": "compiler-explorer/clang-builder",
@@ -66,13 +205,13 @@
       "repository": "compiler-explorer/clang-builder",
       "number": 129,
       "url": "https://github.com/compiler-explorer/clang-builder/pull/129",
-      "draft": true,
+      "draft": false,
       "public": true,
       "head_repository": "chardan/clang-builder",
       "head_sha": "ecf86206f497f1b40424cdf482040ccc176b148a",
       "base": "main",
       "title": "[Experimental] Build the experimental Clang argument-binding implementation",
-      "body_sha256": "4e6b95434a2f157679871c6ecfda6576e53c28e93bc72054f3261dc3e51c52d4",
+      "body_sha256": "47ce34a5771c18f24a1a01e14ae9c2a705c2b3666c5d1894680ba8b1157cc413",
       "experimental_disclosure_verified": true,
       "ai_disclosure_verified": true,
       "changed_files_verified": [
@@ -82,19 +221,21 @@
       "self_contained_feature_description_verified": true,
       "public_status_wording_verified": true,
       "no_specification_document_references_verified": true,
-      "compiler_sources_public_verified": true
+      "compiler_sources_public_verified": true,
+      "ready_for_review": true,
+      "full_package_and_api_validation_published": true
     },
     {
       "repository": "compiler-explorer/gcc-builder",
       "number": 66,
       "url": "https://github.com/compiler-explorer/gcc-builder/pull/66",
-      "draft": true,
+      "draft": false,
       "public": true,
       "head_repository": "chardan/gcc-builder",
       "head_sha": "7cad976b99829fe31d29b5f37c88fd31f20e309d",
       "base": "main",
       "title": "[Experimental] Build the experimental GCC argument-binding implementation",
-      "body_sha256": "109f4dd1d51716200077da60af7ee58ce38f0d934eae65161642404fac8ca190",
+      "body_sha256": "41af78a699f191786607ac56269663676e912c090aa2739234db6d89f8ce736f",
       "experimental_disclosure_verified": true,
       "ai_disclosure_verified": true,
       "changed_files_verified": [
@@ -104,19 +245,21 @@
       "self_contained_feature_description_verified": true,
       "public_status_wording_verified": true,
       "no_specification_document_references_verified": true,
-      "compiler_sources_public_verified": true
+      "compiler_sources_public_verified": true,
+      "ready_for_review": true,
+      "full_package_and_api_validation_published": true
     },
     {
       "repository": "compiler-explorer/compiler-workflows",
       "number": 99,
       "url": "https://github.com/compiler-explorer/compiler-workflows/pull/99",
-      "draft": true,
+      "draft": false,
       "public": true,
       "head_repository": "chardan/compiler-workflows",
       "head_sha": "f23334146a647fb0fcf75f8be66f752ca3152851",
       "base": "main",
       "title": "[Experimental] Schedule both experimental argument-binding compiler builds",
-      "body_sha256": "6fd68c7fcb10791f1a6fd25476aa77a7a00d4f0d43ea8aaead0ed85a78005078",
+      "body_sha256": "cdd44b3c3c0a1396ccfbd5bb50859d74e34129738ac0052e3b8c0cd148a8fdb3",
       "experimental_disclosure_verified": true,
       "ai_disclosure_verified": true,
       "changed_files_verified": [
@@ -129,19 +272,21 @@
       "self_contained_feature_description_verified": true,
       "public_status_wording_verified": true,
       "no_specification_document_references_verified": true,
-      "compiler_sources_public_verified": true
+      "compiler_sources_public_verified": true,
+      "ready_for_review": true,
+      "full_package_and_api_validation_published": true
     },
     {
       "repository": "compiler-explorer/infra",
       "number": 2642,
       "url": "https://github.com/compiler-explorer/infra/pull/2642",
-      "draft": true,
+      "draft": false,
       "public": true,
       "head_repository": "chardan/infra",
       "head_sha": "0eda004afeaaf780201e7772971c12c45c8526c2",
       "base": "main",
       "title": "[Experimental] Install both experimental argument-binding compiler packages",
-      "body_sha256": "7aceaadc4c97d0284b01d48966bd4f9cba23628bd776e9df2bc1adc61f3db35b",
+      "body_sha256": "1d8acb2cf712c7129279bd30df300e1d561d2b5e38a9ee9845acb6030ad2bec4",
       "experimental_disclosure_verified": true,
       "ai_disclosure_verified": true,
       "changed_files_verified": [
@@ -151,19 +296,21 @@
       "self_contained_feature_description_verified": true,
       "public_status_wording_verified": true,
       "no_specification_document_references_verified": true,
-      "compiler_sources_public_verified": true
+      "compiler_sources_public_verified": true,
+      "ready_for_review": true,
+      "full_package_and_api_validation_published": true
     },
     {
       "repository": "compiler-explorer/compiler-explorer",
       "number": 9714,
       "url": "https://github.com/compiler-explorer/compiler-explorer/pull/9714",
-      "draft": true,
+      "draft": false,
       "public": true,
       "head_repository": "chardan/compiler-explorer",
       "head_sha": "6822f83d95187cc050729975560b1701c9706e5a",
       "base": "main",
       "title": "[Experimental] Expose experimental argument binding for main in C++ compiler selection",
-      "body_sha256": "b75c2511d37e07ca1d51c43ddb8edc24691d22a6c2caa8cab11a84167431832c",
+      "body_sha256": "d9466ec3ea2527cd39a14a572892a670a574c316c7ee7f6b67359997318dd495",
       "experimental_disclosure_verified": true,
       "ai_disclosure_verified": true,
       "changed_files_verified": [
@@ -173,7 +320,9 @@
       "self_contained_feature_description_verified": true,
       "public_status_wording_verified": true,
       "no_specification_document_references_verified": true,
-      "compiler_sources_public_verified": true
+      "compiler_sources_public_verified": true,
+      "ready_for_review": true,
+      "full_package_and_api_validation_published": true
     }
   ],
   "compiler_sources_public": true,
@@ -181,12 +330,15 @@
     {
       "repository": "chardan/llvm-main-event",
       "url": "https://github.com/chardan/llvm-main-event/pull/1",
-      "public": true
+      "public": true,
+      "draft": true
     },
     {
       "repository": "chardan/gcc-main-event",
       "url": "https://github.com/chardan/gcc-main-event/pull/1",
-      "public": true
+      "public": true,
+      "draft": true
     }
-  ]
+  ],
+  "integration_ready_for_review": true
 }
