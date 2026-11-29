@@ -72,7 +72,7 @@
       "head_sha": "ecf86206f497f1b40424cdf482040ccc176b148a",
       "base": "main",
       "title": "[Experimental] Build the experimental Clang argument-binding implementation",
-      "body_sha256": "6fd8e576acb97e831778970a10f98e4bf4b6f115dda86688e367e56019e25994",
+      "body_sha256": "4e6b95434a2f157679871c6ecfda6576e53c28e93bc72054f3261dc3e51c52d4",
       "experimental_disclosure_verified": true,
       "ai_disclosure_verified": true,
       "changed_files_verified": [
@@ -81,7 +81,8 @@
       "mergeable_at_verification": true,
       "self_contained_feature_description_verified": true,
       "public_status_wording_verified": true,
-      "no_specification_document_references_verified": true
+      "no_specification_document_references_verified": true,
+      "compiler_sources_public_verified": true
     },
     {
       "repository": "compiler-explorer/gcc-builder",
@@ -93,7 +94,7 @@
       "head_sha": "7cad976b99829fe31d29b5f37c88fd31f20e309d",
       "base": "main",
       "title": "[Experimental] Build the experimental GCC argument-binding implementation",
-      "body_sha256": "a99c36cf27fe835d8d7268bfc877579962dd384707753b067318d6544945976a",
+      "body_sha256": "109f4dd1d51716200077da60af7ee58ce38f0d934eae65161642404fac8ca190",
       "experimental_disclosure_verified": true,
       "ai_disclosure_verified": true,
       "changed_files_verified": [
@@ -102,7 +103,8 @@
       "mergeable_at_verification": true,
       "self_contained_feature_description_verified": true,
       "public_status_wording_verified": true,
-      "no_specification_document_references_verified": true
+      "no_specification_document_references_verified": true,
+      "compiler_sources_public_verified": true
     },
     {
       "repository": "compiler-explorer/compiler-workflows",
@@ -114,7 +116,7 @@
       "head_sha": "f23334146a647fb0fcf75f8be66f752ca3152851",
       "base": "main",
       "title": "[Experimental] Schedule both experimental argument-binding compiler builds",
-      "body_sha256": "cd038a95d49e89ca81df6c72bdfdc81cb496d97e7d584e736a42efe255f005b1",
+      "body_sha256": "6fd68c7fcb10791f1a6fd25476aa77a7a00d4f0d43ea8aaead0ed85a78005078",
       "experimental_disclosure_verified": true,
       "ai_disclosure_verified": true,
       "changed_files_verified": [
@@ -126,7 +128,8 @@
       "mergeable_at_verification": true,
       "self_contained_feature_description_verified": true,
       "public_status_wording_verified": true,
-      "no_specification_document_references_verified": true
+      "no_specification_document_references_verified": true,
+      "compiler_sources_public_verified": true
     },
     {
       "repository": "compiler-explorer/infra",
@@ -138,7 +141,7 @@
       "head_sha": "0eda004afeaaf780201e7772971c12c45c8526c2",
       "base": "main",
       "title": "[Experimental] Install both experimental argument-binding compiler packages",
-      "body_sha256": "0cbf7c0e16a9f2dbc07f21cac46adb958747309681c9b32a8fadabb1f2833d85",
+      "body_sha256": "7aceaadc4c97d0284b01d48966bd4f9cba23628bd776e9df2bc1adc61f3db35b",
       "experimental_disclosure_verified": true,
       "ai_disclosure_verified": true,
       "changed_files_verified": [
@@ -147,7 +150,8 @@
       "mergeable_at_verification": true,
       "self_contained_feature_description_verified": true,
       "public_status_wording_verified": true,
-      "no_specification_document_references_verified": true
+      "no_specification_document_references_verified": true,
+      "compiler_sources_public_verified": true
     },
     {
       "repository": "compiler-explorer/compiler-explorer",
@@ -159,7 +163,7 @@
       "head_sha": "6822f83d95187cc050729975560b1701c9706e5a",
       "base": "main",
       "title": "[Experimental] Expose experimental argument binding for main in C++ compiler selection",
-      "body_sha256": "65b095ea6a54a87e6d0aa40847bc1ace58414967ba5776033c941c73200cbc79",
+      "body_sha256": "b75c2511d37e07ca1d51c43ddb8edc24691d22a6c2caa8cab11a84167431832c",
       "experimental_disclosure_verified": true,
       "ai_disclosure_verified": true,
       "changed_files_verified": [
@@ -168,7 +172,8 @@
       "mergeable_at_verification": true,
       "self_contained_feature_description_verified": true,
       "public_status_wording_verified": true,
-      "no_specification_document_references_verified": true
+      "no_specification_document_references_verified": true,
+      "compiler_sources_public_verified": true
     }
   ],
   "compiler_sources_public": true,
