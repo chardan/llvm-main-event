@@ -6660,6 +6660,14 @@ static SourceLocation getMissingDeclaratorIdLoc(Declarator &D,
   return Loc;
 }
 
+static bool isMainEventDeclarator(const LangOptions &LangOpts,
+                                  const Declarator &D, const DeclContext *DC) {
+  return LangOpts.MainEvent && LangOpts.CPlusPlus && !LangOpts.Freestanding &&
+         !LangOpts.HLSL && D.getIdentifier() &&
+         D.getIdentifier()->isStr("main") && D.getCXXScopeSpec().isEmpty() &&
+         DC->getRedeclContext()->isTranslationUnit();
+}
+
 void Parser::ParseDirectDeclarator(Declarator &D) {
   DeclaratorScopeObj DeclScopeObj(*this, D.getCXXScopeSpec());
 
@@ -6974,7 +6982,11 @@ void Parser::ParseDirectDeclarator(Declarator &D) {
         // The name of the declarator, if any, is tentatively declared within
         // a possible direct initializer.
         TentativelyDeclaredIdentifiers.push_back(D.getIdentifier());
+        // main(object) is a function declarator in this extension even when
+        // ordinary C++ would interpret it as a variable's direct initializer.
         bool IsFunctionDecl =
+            isMainEventDeclarator(getLangOpts(), D,
+                                  Actions.getCurLexicalContext()) ||
             isCXXFunctionDeclarator(&IsAmbiguous, AllowImplicitTypename);
         TentativelyDeclaredIdentifiers.pop_back();
         if (!IsFunctionDecl)
@@ -7293,6 +7305,9 @@ void Parser::ParseFunctionDeclarator(Declarator &D,
   bool HasProto = false;
   // Build up an array of information about the parsed arguments.
   SmallVector<DeclaratorChunk::ParamInfo, 16> ParamInfo;
+  Expr *MainEventObject = nullptr;
+  bool IsMainEvent =
+      isMainEventDeclarator(getLangOpts(), D, Actions.getCurLexicalContext());
   // Remember where we see an ellipsis, if any.
   SourceLocation EllipsisLoc;
 
@@ -7333,10 +7348,31 @@ void Parser::ParseFunctionDeclarator(Declarator &D,
     MaybeParseCXX11Attributes(FnAttrs);
     ProhibitAttributes(FnAttrs);
   } else {
-    if (Tok.isNot(tok::r_paren))
+    if (IsMainEvent &&
+        Tok.isOneOf(tok::identifier, tok::coloncolon, tok::annot_cxxscope) &&
+        isCXXDeclarationSpecifier(ImplicitTypenameContext::No) ==
+            TPResult::False) {
+      // The object form names an existing entity; arbitrary expressions such
+      // as main(begin(args)) are outside the experiment's proposed forms.
+      // Use expression parsing to handle tokens annotated by declaration
+      // lookahead, including qualified static members, then require a name.
+      ExprResult Object = ParseAssignmentExpression();
+      if (Object.isUsable()) {
+        if (isa<DeclRefExpr, UnresolvedLookupExpr>(Object.get()))
+          MainEventObject = Object.get();
+        else
+          Diag(Object.get()->getExprLoc(), diag::err_expected)
+              << tok::identifier;
+      }
+    } else if (Tok.isNot(tok::r_paren))
       ParseParameterDeclarationClause(D, FirstArgAttrs, ParamInfo, EllipsisLoc);
     else if (RequiresArg)
       Diag(Tok, diag::err_argument_required_after_attribute);
+
+    if (IsMainEvent && ParamInfo.size() == 1 && EllipsisLoc.isInvalid())
+      Actions.ActOnMainEventParameter(
+          getCurScope(),
+          dyn_cast_or_null<ParmVarDecl>(ParamInfo.front().Param));
 
     // OpenCL disallows functions without a prototype, but it doesn't enforce
     // strict prototypes as in C23 because it allows a function definition to
@@ -7472,6 +7508,8 @@ void Parser::ParseFunctionDeclarator(Declarator &D,
                     LocalEndLoc, D, TrailingReturnType, TrailingReturnTypeLoc,
                     &DS),
                 std::move(FnAttrs), EndLoc);
+  D.getTypeObject(D.getNumTypeObjects() - 1).Fun.MainEventObject =
+      MainEventObject;
 }
 
 bool Parser::ParseRefQualifier(bool &RefQualifierIsLValueRef,

@@ -1,0 +1,20 @@
+The main() Event -- Clang local validation
+AI-generated implementation and tests; see MAIN-EVENT.md for attribution.
+
+Upstream release: llvmorg-23.1.6
+Original upstream commit: 5b10d2d74929eae78912771222c9855af97496f4
+Flags: -std=c++26 -fmain-event
+Native/integration validation: 51 integration tests; 20 native Clang regression files.
+Generated compiler/case checks passed: 293
+Seeds: 0x4d41494e, 0xc0ffee; second seed compiled at -O2.
+Generated programs compared with handwritten expansions compiled without the feature option.
+Pass counts include correctly rejected programs; compiler crashes/timeouts never count as passes.
+Proposal checks: 23 proposal test units passed; 2 contract listings unsupported.
+Proposal order rechecked: supported examples first, rejected examples later.
+Proposal DVI and PDF: clean builds, 12 pages.
+All builds and compiler test runs were sequential; compilation was limited to at most eight jobs.
+Proposal SHA256: 9caf6497306ba963274ae9c6465620e8bdf74913ac404a3d728e6bcb00b19be0
+Listing manifest SHA256: ceb05ca88d1a608c80c720500f880baf35007e084f83960fd8f706d69cac6b3a
+
+Validation was performed on the original working builds before this snapshot publication.
+The compiler implementation and test files below are identical to those tested sources.

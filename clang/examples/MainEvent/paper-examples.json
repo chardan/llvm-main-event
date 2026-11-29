@@ -1,0 +1,132 @@
+[
+  {
+    "name": "const-vector",
+    "sha256": "287a2f3b1ab4ef410ea0172135242c950b46e177ec0d120897e1451f30e7579d",
+    "stdout": "3 arguments\n"
+  },
+  {
+    "name": "native-vector",
+    "sha256": "c5d3f15e100b36ea90a5419d564d01a18be36eec4268e0f9ce395deb6e5128d8",
+    "stdout": "3 arguments\n"
+  },
+  {
+    "name": "existing-forward-list",
+    "sha256": "caf50025b64063b6cf3111a21a08595981773b29c1624db50fd8d454a76a89ab",
+    "stdout": "3 arguments\n"
+  },
+  {
+    "name": "existing-parser",
+    "sha256": "c493918bff806f7295f9689578007e1745192a287e1755f752321fb65b7083ec",
+    "fixture": "parser"
+  },
+  {
+    "name": "parser-construction",
+    "sha256": "56899b5ce7644b22625108cae47b5fe8ca98a245849fa4116da3acebb3a5f894",
+    "fixture": "parser"
+  },
+  {
+    "name": "list-construction",
+    "sha256": "5d0e0fed0a032830b0beae6278c572f2c7b293dafd4f6363fc68afeb3dc25fc1",
+    "fixture": "list"
+  },
+  {
+    "name": "handwritten-list",
+    "sha256": "73d714ebf5b41ca6143147d50069980766f1f182cf032588ab70bdbd256e6229",
+    "fixture": "list"
+  },
+  {
+    "name": "const-T",
+    "sha256": "9f78f30d419ba528edc33f83d8fce17526247216deb69cb1353918293028ab34",
+    "fixture": "T"
+  },
+  {
+    "name": "unnamed-alternatives",
+    "sha256": "c5fedae5e4047e1b2a03bf3a2d86617375f7358530e51b5c69f7e38857ae9ab9",
+    "fixture": "forward-list"
+  },
+  {
+    "name": "callable-object",
+    "sha256": "3054af0cbaba6ee43545234907e07417dd29bbd5f8e027542b47467f42b420c4",
+    "fixture": "parser"
+  },
+  {
+    "name": "call-statement",
+    "sha256": "16a185ef9e246a0e347f8d8b406a456c175799072746af5c6efecda112b6946d",
+    "fixture": "parser",
+    "wrapper": "call"
+  },
+  {
+    "name": "existing-list",
+    "sha256": "23fe6cc9e66c3b1227799d912fd649920d66c022acfe1fe9ed99d49a18ba714f"
+  },
+  {
+    "name": "copy-statement",
+    "sha256": "4ea7f01039af1b64f9cdbc96fef3c078332ff806f671de955360fa82cc613b48",
+    "wrapper": "copy"
+  },
+  {
+    "name": "insert-after-statement",
+    "sha256": "207870927541d77e308d322d04034441b490365c3e69e0f476d29447fa9da6aa",
+    "wrapper": "after"
+  },
+  {
+    "name": "function-try-block",
+    "sha256": "9fffb432e856e45a28126b430f7d36ebcd4e71ae754e9c94c63a1145c370b78a",
+    "fixture": "parser"
+  },
+  {
+    "name": "parser-failure-state",
+    "sha256": "671f7f573c0d50ef065ed56ee83ecc3de44abe88b35193ab2242c7558a9c1230",
+    "fixture": "parser"
+  },
+  {
+    "name": "callback-parser",
+    "sha256": "5ef4c0417058efce29cdbf4537a428ceb33eaa47242bf1bfb9aaef27ea68dc25",
+    "fixture": "callback"
+  },
+  {
+    "name": "body-contract-assertion",
+    "sha256": "049640f5e6b8b56b80fd70247b7aff1311c4d04b6168150cb1abd5fb6028d8d5",
+    "fixture": "parser",
+    "contracts": true
+  },
+  {
+    "name": "allocator-construction",
+    "sha256": "93a5ab8889b21a5bed3c3f1eb15d51a4ae1ad40362d185d083fd06cb329b1627",
+    "fixture": "allocator"
+  },
+  {
+    "name": "pointer-span",
+    "sha256": "91992015a2c564eaa451421b6a1333a0e8e37561fee70570208cd0eb5d6c68f3",
+    "fixture": "span"
+  },
+  {
+    "name": "definition-constness",
+    "sha256": "d783497c5585de4dd2bd3c9cbecb15550a23750c37b31a34b8ea1e7aed5d595d",
+    "fixture": "T"
+  },
+  {
+    "name": "invalid-reference",
+    "sha256": "e0d327db0ad82f34d4b54daf6dad600c72ddba555d74c6a57ff7e5ea99a57fd4",
+    "fixture": "vector",
+    "accepted": false
+  },
+  {
+    "name": "invalid-contract-name",
+    "sha256": "1fe1c53775dcd55d733e33bf22a33405cf82e975f54901dab945cfd263261f48",
+    "fixture": "parser",
+    "contracts": true,
+    "accepted": false
+  },
+  {
+    "name": "conflicting-main-declarations",
+    "sha256": "bac44b017eaa4f414d048b1a1349887366e2c245541d0df4566fc3b8e447fd8f",
+    "fixture": "conflict",
+    "accepted": false
+  },
+  {
+    "name": "extra-startup-arguments",
+    "sha256": "f55dd75232d74ae6cda53bd196d43dcff213eb58da0915840f24fb70e31c6efd",
+    "schematic": "Non-proposed extension pseudocode containing OtherParamsToMain...; not C++ source."
+  }
+]

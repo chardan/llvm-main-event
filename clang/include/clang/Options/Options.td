@@ -3143,6 +3143,10 @@ defm keep_system_includes : BoolFOption<"keep-system-includes",
           "is not guaranteed.\n\nOnly valid with -E.">,
   NegFlag<SetFalse>>;
 
+def fmain_event : Flag<["-"], "fmain-event">, Group<f_Group>,
+  Visibility<[ClangOption, CC1Option]>,
+  HelpText<"Enable experimental main argument initialization">,
+  MarshallingInfoFlag<LangOpts<"MainEvent">>;
 def ffreestanding : Flag<["-"], "ffreestanding">, Group<f_Group>,
   Visibility<[ClangOption, CC1Option]>,
   HelpText<"Assert that the compilation takes place in a freestanding environment">,

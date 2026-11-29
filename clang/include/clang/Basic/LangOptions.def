@@ -111,6 +111,7 @@ ENUM_LANGOPT(LayoutCompatibility, LayoutCompatibilityKind, 2,
              "Microsoft-compatible structure layout")
 LANGOPT(MSVolatile        , 1, 0, NotCompatible, "Microsoft-compatible volatile loads and stores")
 LANGOPT(Freestanding      , 1, 0, NotCompatible, "freestanding implementation")
+LANGOPT(MainEvent         , 1, 0, NotCompatible, "experimental main argument initialization")
 LANGOPT(NoBuiltin         , 1, 0, NotCompatible, "disable builtin functions")
 LANGOPT(NoMathBuiltin     , 1, 0, NotCompatible, "disable math builtin functions")
 LANGOPT(GNUAsm            , 1, 1, NotCompatible, "GNU-style inline assembly")
