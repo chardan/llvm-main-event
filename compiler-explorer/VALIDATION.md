@@ -7,9 +7,8 @@ the two contract example units remain unsupported in this Clang checkout.
 The runnable object examples now use std::as_const(range), preserving const
 iteration with this libc++ and with libstdc++.
 
-GCC CE package compilation and local CE API validation are pending. A separate
-host build is currently active, so the GCC build is queued under the machine
-resource rules. Existing native GCC rebuild/install and all 58 integration
+GCC CE package compilation and local CE API validation are pending.
+Existing native GCC rebuild/install and all 58 integration
 checks passed with -fthe-main-event before the CE packaging work.
 
 All five local integration branches and patches are prepared and verified.
@@ -18,9 +17,9 @@ selector/revision smoke checks; generated workflows; 43 infrastructure tests;
 CE TypeScript checks, lint (one existing warning), 2,924 unit tests and 97
 property checks. Each patch reconstructs its recorded feature tree exactly.
 
-The compiler repositories remain private. Five public draft integration PRs
-have been opened. CE remote-builder source access, maintainer review and
-deployment remain outstanding. No godbolt.org deployment
+Both compiler source repositories and their implementation PRs are now public.
+CE builders can clone the source branches without credentials. The five CE
+integration PRs are public drafts. Maintainer review and deployment remain outstanding. No godbolt.org deployment
 has been performed. These records describe an experimental implementation and
 AI-generated integration/validation work directed by Jesse Williamson.
 
@@ -31,3 +30,5 @@ Public experimental integration drafts:
 - [compiler-explorer/compiler-workflows#99](https://github.com/compiler-explorer/compiler-workflows/pull/99)
 - [compiler-explorer/infra#2642](https://github.com/compiler-explorer/infra/pull/2642)
 - [compiler-explorer/compiler-explorer#9714](https://github.com/compiler-explorer/compiler-explorer/pull/9714)
+
+Compiler implementation PRs: [Clang#1](https://github.com/chardan/llvm-main-event/pull/1), [GCC#1](https://github.com/chardan/gcc-main-event/pull/1).

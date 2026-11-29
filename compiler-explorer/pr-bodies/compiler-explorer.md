@@ -22,7 +22,9 @@ The range includes the program name. The selected operation uses ordinary overlo
 
 Adds `clang_main_event` and `gcc_main_event` entries with experimental labels and `releaseTrack=experimental`. Both default to `-std=c++26 -fthe-main-event`; Clang also selects its packaged libc++. Runtime search paths match the installed packages. The notifications identify the experimental behavior and Clang's lack of contract support.
 
-**Public status and source access:** All five coordinated CE integration PRs are public drafts, linked below. The compiler source repositories remain private. CE builders need an agreed source-access arrangement before the scheduled builds can be enabled. Local package validation reads the same source branches from local mirrors.
+**Public status and source access:** All five coordinated CE integration PRs and both compiler implementation PRs are public drafts. The compiler source repositories are public, so CE builders can clone the `the-main-event` branches without credentials. Local package validation reads the same source branches from local mirrors.
+
+Compiler implementation PRs: [Clang#1](https://github.com/chardan/llvm-main-event/pull/1), [GCC#1](https://github.com/chardan/gcc-main-event/pull/1).
 
 Validation completed so far:
 

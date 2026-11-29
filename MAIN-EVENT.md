@@ -8,7 +8,7 @@ upstream compiler sources retain their original authorship and licensing.
 
 ## Source and experimental option
 
-This independent private repository imports an unchanged upstream release
+This independent public repository imports an unchanged upstream release
 snapshot on `main`; the experiment lives on `the-main-event`.
 
 - Upstream: https://github.com/llvm/llvm-project.git
@@ -34,9 +34,9 @@ The proposal is a snapshot of the current document. `make -C main-event-proposal
 builds both its DVI and PDF. Use this source with the driver's `--proposal`
 option so that the checked listings match the included manifest.
 
-GitHub Actions is disabled for this private prototype copy. The inherited
+GitHub Actions is disabled for this prototype copy. The inherited
 upstream workflow files are preserved; the recorded validation ran locally.
 
 ## Compiler Explorer integration
 
-See the [private integration review bundle](compiler-explorer/README.md) for the five prepared CE patches, proposed PR descriptions and validation status.
+See the [integration review bundle](compiler-explorer/README.md) for the five CE patches, current public PR descriptions and validation status.

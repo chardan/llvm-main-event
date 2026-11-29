@@ -170,5 +170,18 @@
       "public_status_wording_verified": true,
       "no_specification_document_references_verified": true
     }
+  ],
+  "compiler_sources_public": true,
+  "compiler_implementation_prs": [
+    {
+      "repository": "chardan/llvm-main-event",
+      "url": "https://github.com/chardan/llvm-main-event/pull/1",
+      "public": true
+    },
+    {
+      "repository": "chardan/gcc-main-event",
+      "url": "https://github.com/chardan/gcc-main-event/pull/1",
+      "public": true
+    }
   ]
 }
