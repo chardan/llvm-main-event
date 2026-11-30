@@ -84,11 +84,14 @@ For example, a program can declare its argument container directly:
 
 \begin{codeblock}
 #include <print>
-#include <string>
+#include <string_view>
 #include <vector>
 
-int main(const std::vector<std::string> args) {
-    std::println("{} arguments", args.size());
+using namespace std;
+
+int main(const vector<string_view> args)
+{
+ println("{}", args);
 }
 \end{codeblock}
 
@@ -96,12 +99,16 @@ This has the same effect as the familiar conversion at the start of a classical 
 
 \begin{codeblock}
 #include <print>
-#include <string>
+#include <string_view>
 #include <vector>
 
-int main(int argc, char** argv) {
-    const std::vector<std::string> args(argv, argv + argc);
-    std::println("{} arguments", args.size());
+using namespace std;
+
+int main(int argc, char **argv)
+{
+ const vector<string_view> args(argv, argv + argc);
+
+ println("{}", args);
 }
 \end{codeblock}
 
@@ -299,9 +306,9 @@ Its result is discarded, as in handwritten code. It is not interpreted as \tcode
 value, converted to an exit status, or automatically checked for a failure value. Normal diagnostic
 rules, including those for a discarded \tcode{[[nodiscard]]} result, apply.
 
-Invocation takes precedence over insertion for an entity with a call target, including a function,
-a function pointer, or a class object with a call operator or a non-explicit conversion to a
-function pointer.
+Invocation takes precedence over insertion for a function or a pointer or reference to a function.
+It also takes precedence for a class object with a call operator or a non-explicit conversion to a
+function pointer, a reference to a function, or a reference to a function pointer.
 Selection does not depend on whether the particular call is valid. A wrong argument list, a private
 or deleted call operator, or an unsatisfied constraint produces its ordinary diagnostic; it does
 not cause a fallback to insertion.
@@ -496,8 +503,9 @@ existing-entity name. For the existing-entity form it classifies the call or ins
 then performs ordinary semantic analysis of the selected declaration or expression. This avoids
 maintaining a table of supported container types or providing a second set of capability checks.
 
-The declaration form requires the program to specify the argument type. Constraints on that type's
-constructors or call operators are checked through ordinary overload resolution.
+The declaration form requires the program to specify the argument type. Constraints on the selected
+constructor, or on the selected call operator in the existing-entity form, are checked through
+ordinary overload resolution.
 
 Any lowering to a common native entry signature must preserve source-level declaration
 consistency. Parameter names remain irrelevant to declaration correspondence. The normal treatment of
@@ -560,6 +568,44 @@ Yes, and that is intentional. Those abstractions are already central to contempo
 and practice. Argument handling can reinforce them instead of immediately requiring a separate
 lesson on pointer arrays and null-terminated strings. Improving teachability is also discussed in
 the committee's direction paper~\cite{direction2022}.
+
+\subsubsection*{Open question: should fixed-size aggregates be supported directly?}
+
+Direct binding to fixed-size aggregates such as \tcode{std::array} remains an open question.
+Under the current rules, \tcode{std::array<std::string\_view, N>} cannot be initialized from the
+native iterator pair by the specified parenthesized direct initialization, so that declaration
+form is ill-formed. Direct support would require an additional initialization rule and a policy
+for argument counts that differ from the fixed size; the argument range includes the program-name
+entry when \tcode{argc} is nonzero. No special initialization or argument-count policy for these
+types is proposed here.
+
+An array-backed user-defined type with an iterator-pair constructor, or a callable adapter that
+fills fixed storage, already fits the proposed rules without additional compiler support. Direct
+aggregate support would concern the generated initialization and need not change the native
+startup ABI.
+
+\subsubsection*{For discussion: how naturally can the native arguments be viewed?}
+
+Alongside fixed-size aggregates, consider a library-defined type that presents the native arguments
+as a lazy range of \tcode{std::string\_view} values. The adapter in
+Appendix~\ref{app:argument-view} does not copy the native pointer array or the argument strings,
+allocates no dynamic storage, and writes to neither array. It stores only a small amount of view
+state and creates temporary \tcode{string\_view} values as elements are accessed.
+
+This does not mean that it does no work. In this example, each dereference determines the selected
+string's length by scanning for its null terminator; repeated accesses can repeat that work.
+The adapter also constructs and copies view metadata in the ordinary way.
+
+While the scaffolding needed to package this simple operation as a named argument type is
+slightly absurd, it might also be desirable to supply a standard \tcode{arg\_t}. This type would
+be required to not introduce overhead. The direct \tcode{std::span<std::string\_view>} spelling 
+cannot supply the missing view objects, so a library adapter could provide them on demand. This 
+is an example for further discussion of library ergonomics alongside the \tcode{std::array} 
+question.
+
+Appendix~\ref{app:argument-view} gives a possible implementation of an adapter named \tcode{arg\_t}.
+The example is for discussion only; neither a standard \tcode{arg\_t} nor its interface is proposed
+by this paper.
 
 \section{Ill-Formed Uses}
 \label{sec:ill-formed}
@@ -694,7 +740,9 @@ The possible extensions in Section~\ref{sec:extensions} are outside these propos
 
 \section{Acknowledgements}
 
-The author thanks Erich Keane for correspondence in 2023.
+Thanks to Eric Niebler and Bjarne Stroustrup for discussing this in 2012; to Erich Keane for 
+early conversations, correspondence, and continued support; and to Jason Sikes for first 
+implementing this feature in 2026 and inspiring renewed effort.
 
 \begin{thebibliography}{9}
 \bibitem{keane2017}
@@ -715,5 +763,87 @@ References in this paper use stable clause labels, in particular \tcode{[basic.s
 \newline
 \url{https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2026/n5046.pdf}
 \end{thebibliography}
+
+\appendix
+\section{A Possible Library Adapter (Not Proposed)}
+\label{app:argument-view}
+
+The basic adaptation is a short pipeline over the native pointer array. Each access returns a
+\tcode{string\_view} referring to the original characters:
+
+\begin{codeblock}
+#include <print>
+#include <ranges>
+#include <span>
+#include <string_view>
+
+using namespace std;
+
+int main(int argc, char **argv)
+{
+ auto args = span<char* const>(argv, argv + argc)
+           | views::transform([](const char *text) { return string_view{text}; });
+
+ println("{}", args);
+}
+\end{codeblock}
+
+To use that representation directly in \tcode{main}'s header, a library can package it in a type
+with the required iterator-pair constructor. Here \tcode{arg\_t} is an illustrative library adapter,
+not a proposed Standard Library type. The following is a complete alternative program:
+
+\begin{codeblock}
+#include <print>
+#include <ranges>
+#include <span>
+#include <string_view>
+
+using namespace std;
+
+struct as_string_view
+{
+ string_view operator()(const char *text) const
+ {
+  return string_view{text};
+ }
+};
+
+class arg_t : public ranges::view_interface<arg_t>
+{
+ ranges::transform_view<span<char* const>, as_string_view> values;
+
+public:
+ arg_t(char **first, char **last)
+  : values(span<char* const>(first, last), as_string_view{})
+ {}
+
+ auto begin() const
+ {
+  return values.begin();
+ }
+
+ auto end() const
+ {
+  return values.end();
+ }
+};
+
+int main(const arg_t args)
+{
+ println("{}", args);
+}
+\end{codeblock}
+
+The argument object holds the adapting view for the duration of the body. Its const iteration
+interface yields \tcode{string\_view} values without materializing an array of them. Construction
+records the native range and the transformation; string-length calculation is deferred until
+access. The generated first statement remains exactly:
+
+\begin{center}
+\tcode{const arg\_t args(argv, argv + argc);}
+\end{center}
+
+The example illustrates what ordinary library code can express under the proposed rule and why
+the ergonomics of requesting this representation remain a useful topic for discussion.
 
 \end{document}

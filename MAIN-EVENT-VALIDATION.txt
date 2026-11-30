@@ -1,6 +1,9 @@
 The main() Event -- Clang local validation
 AI-generated implementation and tests; see MAIN-EVENT.md for attribution.
 
+Earlier compiler/package validation follows. Current manuscript and listing results
+are recorded in the supplemental section at the end.
+
 Upstream release: llvmorg-23.1.6
 Original upstream commit: 5b10d2d74929eae78912771222c9855af97496f4
 Flags: -std=c++26 -fthe-main-event
@@ -69,3 +72,15 @@ Public experimental integration PRs:
 - [compiler-explorer/infra#2642](https://github.com/compiler-explorer/infra/pull/2642)
 - [compiler-explorer/compiler-explorer#9714](https://github.com/compiler-explorer/compiler-explorer/pull/9714)
 All five CE integration PRs are ready for maintainer review.
+
+Supplemental manuscript/example refresh (2026-11-30 00:34 UTC):
+Scope: bundled manuscript, listing expectations, and this validation record.
+Current manuscript SHA256: cd217b80937481011130dd3cea344ea25044c2c2bfe88e4ff675789416f3b522
+Current listing manifest SHA256: 29179f31b28a3499e2fe630b0a1bc5a18eaf87b28301c0ecb280953074c2baa5
+Example outcomes: 25 passed; 2 contract units unsupported.
+Pass counts include expected compilation failures.
+The native and adapted lazy-view examples both compiled and ran.
+Checks used -std=c++26 -fthe-main-event -Wall -pedantic -Werror.
+DVI and PDF rebuilt cleanly, 15 pages; configurations ran sequentially.
+The updated examples include the possible arg_t library adapter, marked not proposed.
+The earlier compiler/package results above remain historical.

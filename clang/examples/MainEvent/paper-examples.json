@@ -1,13 +1,13 @@
 [
   {
     "name": "const-vector",
-    "sha256": "287a2f3b1ab4ef410ea0172135242c950b46e177ec0d120897e1451f30e7579d",
-    "stdout": "3 arguments\n"
+    "sha256": "1ed01f6744432180f6ad49a02f334f6f9b0e23635987160e13a67d23c6a4c062",
+    "stdout": "[\"main-event-test\", \"alpha\", \"beta gamma\"]\n"
   },
   {
     "name": "native-vector",
-    "sha256": "c5d3f15e100b36ea90a5419d564d01a18be36eec4268e0f9ce395deb6e5128d8",
-    "stdout": "3 arguments\n"
+    "sha256": "e3e79065bac24241b77a7b4fee177c9009743b0fd006602c163d84694bd50359",
+    "stdout": "[\"main-event-test\", \"alpha\", \"beta gamma\"]\n"
   },
   {
     "name": "existing-forward-list",
@@ -128,5 +128,15 @@
     "name": "extra-startup-arguments",
     "sha256": "f55dd75232d74ae6cda53bd196d43dcff213eb58da0915840f24fb70e31c6efd",
     "schematic": "Non-proposed extension pseudocode containing OtherParamsToMain...; not C++ source."
+  },
+  {
+    "name": "native-lazy-argument-view",
+    "sha256": "c224cde2b210386afee1e637286b13b74feeef829a9ce5968c1935f55d084f4a",
+    "stdout": "[\"main-event-test\", \"alpha\", \"beta gamma\"]\n"
+  },
+  {
+    "name": "constructed-lazy-argument-view",
+    "sha256": "f0a1a2c0c1f3b5d4b5d357f19b25499fbe598c28a481bd81a2b22a520cb3f3ed",
+    "stdout": "[\"main-event-test\", \"alpha\", \"beta gamma\"]\n"
   }
 ]
