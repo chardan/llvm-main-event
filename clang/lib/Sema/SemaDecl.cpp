@@ -62,6 +62,7 @@
 #include "clang/Sema/SemaWasm.h"
 #include "clang/Sema/Template.h"
 #include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/FoldingSet.h"
 #include "llvm/ADT/STLForwardCompat.h"
 #include "llvm/ADT/ScopeExit.h"
 #include "llvm/ADT/SmallPtrSet.h"
@@ -10669,6 +10670,81 @@ Sema::ActOnFunctionDeclarator(Scope *S, Declarator &D, DeclContext *DC,
            "Should not need args for typedef of non-prototype fn");
   }
 
+  // Check source entry forms before lowering to the conventional ABI. Retain
+  // the descriptor in the AST so declarations loaded from a PCH behave alike.
+  if (getLangOpts().MainEvent && getLangOpts().CPlusPlus && NewFD->isMain() &&
+      !NewFD->getDescribedFunctionTemplate()) {
+    const auto *FPT = NewFD->getType()->getAs<FunctionProtoType>();
+    Expr *Object = D.isFunctionDeclarator()
+                       ? D.getFunctionTypeInfo().MainEventObject
+                       : nullptr;
+    ParmVarDecl *Parameter = D.isFunctionDeclarator() && Params.size() == 1 &&
+                                     !Context.hasSameUnqualifiedType(
+                                         Params[0]->getType(), Context.IntTy) &&
+                                     !Params[0]->getType()->isDependentType()
+                                 ? Params[0]
+                                 : nullptr;
+    bool IsMainEvent = FPT && !FPT->isVariadic() && (Object || Parameter);
+    if (IsMainEvent)
+      NewFD->addAttr(MainEventAttr::CreateImplicit(
+          Context, NewFD->getTypeSourceInfo(), Object));
+
+    for (NamedDecl *PreviousDecl : Previous) {
+      FunctionDecl *OldFD = PreviousDecl->getUnderlyingDecl()->getAsFunction();
+      if (!OldFD || OldFD->isInvalidDecl())
+        continue;
+      const auto *OldEvent = OldFD->getAttr<MainEventAttr>();
+      if (!IsMainEvent && !OldEvent)
+        continue;
+
+      bool Matches = IsMainEvent && OldEvent &&
+                     bool(Object) == bool(OldEvent->getObject());
+      if (Matches && Object) {
+        // Qualified spellings and namespace aliases may name the same entity.
+        llvm::FoldingSetNodeID NewID, OldID;
+        Object->Profile(NewID, Context, /*Canonical=*/true);
+        OldEvent->getObject()->Profile(OldID, Context, /*Canonical=*/true);
+        Matches = NewID == OldID;
+      } else if (Matches) {
+        const auto *OldFPT =
+            OldEvent->getSourceType()->castAs<FunctionProtoType>();
+        // Function parameter types ignore top-level cv-qualifiers. The
+        // definition's original declaration still controls the local's type.
+        Matches = Context.hasSameUnqualifiedType(FPT->getParamType(0),
+                                                 OldFPT->getParamType(0));
+      }
+      if (!Matches) {
+        Diag(NewFD->getLocation(), diag::err_conflicting_types)
+            << NewFD->getDeclName();
+        Diag(OldFD->getLocation(), diag::note_previous_declaration);
+        NewFD->setInvalidDecl();
+        break;
+      }
+    }
+
+    if (IsMainEvent) {
+      // Keep the source declaration until the body's scope is entered. Normal
+      // initialization/call analysis checks the generated first statement.
+      PendingMainEvents[NewFD] = {Parameter, Object};
+      QualType CharPP =
+          Context.getPointerType(Context.getPointerType(Context.CharTy));
+      QualType Types[] = {Context.IntTy, CharPP};
+      auto EPI = FPT->getExtProtoInfo();
+      EPI.ExtParameterInfos = nullptr;
+      NewFD->setType(Context.getFunctionType(FPT->getReturnType(), Types, EPI));
+      Params.clear();
+      for (unsigned I = 0; I != 2; ++I) {
+        auto *Param = ParmVarDecl::Create(
+            Context, NewFD, NewFD->getLocation(), NewFD->getLocation(), nullptr,
+            Types[I], Context.getTrivialTypeSourceInfo(Types[I]), SC_None,
+            nullptr);
+        Param->setImplicit();
+        Param->setScopeInfo(0, I);
+        Params.push_back(Param);
+      }
+    }
+  }
+
   // Finally, we know we have the right number of parameters, install them.
   NewFD->setParams(Params);
 
@@ -12676,6 +12752,158 @@ bool Sema::CheckFunctionDeclaration(Scope *S, FunctionDecl *NewFD,
     ARM().CheckSMEFunctionDefAttributes(NewFD);
 
   return Redeclaration;
+}
+
+void Sema::ActOnMainEventParameter(Scope *S, ParmVarDecl *Parameter) {
+  if (!Parameter || !Parameter->getIdentifier() ||
+      Parameter->getType()->isDependentType() ||
+      Context.hasSameUnqualifiedType(Parameter->getType(), Context.IntTy))
+    return;
+
+  // The name denotes a deferred body local, not a parameter available in a
+  // noexcept-specifier or trailing return type. Keep its declaration for the
+  // later local initialization, without leaving it in prototype-scope lookup.
+  S->RemoveDecl(Parameter);
+  IdResolver.RemoveDecl(Parameter);
+}
+
+StmtResult Sema::BuildMainEventStartup(Scope *S) {
+  FunctionDecl *FD = getCurFunctionDecl();
+  auto It = PendingMainEvents.find(FD);
+  if (It == PendingMainEvents.end())
+    return StmtResult();
+
+  MainEventInfo Info = It->second;
+  PendingMainEvents.erase(It);
+  if (FD->isInvalidDecl())
+    return StmtError();
+
+  SourceLocation Loc = Info.Parameter ? Info.Parameter->getLocation()
+                                      : Info.Object->getExprLoc();
+  auto ParamRef = [&](unsigned I) {
+    ParmVarDecl *P = FD->getParamDecl(I);
+    return BuildDeclRefExpr(P, P->getType(), VK_LValue, Loc);
+  };
+
+  if (Info.Object) {
+    // Classify the object's type, then build the requested operation normally.
+    // The presence of a call target selects invocation even if that call will
+    // subsequently fail overload resolution, access checking, or constraints.
+    bool Invoke = true;
+    bool InsertAfter = false;
+    if (auto *Record = Info.Object->getType()->getAsCXXRecordDecl()) {
+      if (RequireCompleteType(Loc, Info.Object->getType(),
+                              diag::err_incomplete_object_call, Info.Object))
+        return StmtError();
+
+      DeclarationName Name =
+          Context.DeclarationNames.getCXXOperatorName(OO_Call);
+      LookupResult Operators(*this, Name, Loc, LookupOrdinaryName);
+      Operators.suppressDiagnostics();
+      LookupQualifiedName(Operators, Record);
+      Invoke = !Operators.empty();
+      for (NamedDecl *D : Record->getVisibleConversionFunctions()) {
+        auto *Conversion = dyn_cast<CXXConversionDecl>(D->getUnderlyingDecl());
+        if (!Conversion || Conversion->isExplicit())
+          continue;
+        QualType T = Conversion->getConversionType().getNonReferenceType();
+        Invoke |= T->isFunctionPointerType() || T->isFunctionType();
+      }
+      if (!Invoke) {
+        LookupResult BeforeBegin(*this, &Context.Idents.get("before_begin"),
+                                 Loc, LookupOrdinaryName);
+        BeforeBegin.suppressDiagnostics();
+        LookupQualifiedName(BeforeBegin, Record);
+        InsertAfter = !BeforeBegin.empty();
+      }
+    }
+
+    ExprResult Call;
+    if (Invoke) {
+      Expr *Args[] = {ParamRef(0), ParamRef(1)};
+      Call = BuildCallExpr(S, Info.Object, Loc, Args, Loc);
+    } else if (InsertAfter) {
+      // Forward-style sequences insert after a position preceding the first
+      // element. A range insertion preserves argument order and existing data.
+      auto MemberCall = [&](StringRef Name, MultiExprArg Args) -> ExprResult {
+        CXXScopeSpec SS;
+        DeclarationNameInfo NameInfo(&Context.Idents.get(Name), Loc);
+        ExprResult Member = BuildMemberReferenceExpr(
+            Info.Object, Info.Object->getType(), Loc, /*IsArrow=*/false, SS,
+            SourceLocation(), nullptr, NameInfo, /*TemplateArgs=*/nullptr, S);
+        if (Member.isInvalid())
+          return ExprError();
+        return BuildCallExpr(S, Member.get(), Loc, Args, Loc);
+      };
+
+      ExprResult Before = MemberCall("before_begin", {});
+      if (Before.isInvalid())
+        return StmtError();
+      ExprResult End = BuildBinOp(S, Loc, BO_Add, ParamRef(1), ParamRef(0));
+      if (End.isInvalid())
+        return StmtError();
+      Expr *Args[] = {Before.get(), ParamRef(1), End.get()};
+      Call = MemberCall("insert_after", Args);
+    } else {
+      // As if written: std::copy(argv, argv + argc,
+      //                         std::inserter(object, std::begin(object)));
+      // These library declarations must be visible just as for handwritten C++.
+      NamespaceDecl *Std = getStdNamespace();
+      if (!Std)
+        return StmtError(Diag(Loc, diag::err_undeclared_var_use)
+                         << &Context.Idents.get("std"));
+      CXXScopeSpec SS;
+      SS.MakeTrivial(Context, NestedNameSpecifier(Context, Std, std::nullopt),
+                     SourceRange(Loc));
+      auto StdCall = [&](StringRef Name, MultiExprArg Args) -> ExprResult {
+        DeclarationNameInfo NameInfo(&Context.Idents.get(Name), Loc);
+        ExprResult Function = BuildQualifiedDeclarationNameExpr(
+            SS, NameInfo, /*IsAddressOfOperand=*/false);
+        if (Function.isInvalid())
+          return ExprError();
+        return BuildCallExpr(S, Function.get(), Loc, Args, Loc);
+      };
+
+      Expr *BeginArgs[] = {Info.Object};
+      ExprResult Begin = StdCall("begin", BeginArgs);
+      if (Begin.isInvalid())
+        return StmtError();
+      Expr *InserterArgs[] = {Info.Object, Begin.get()};
+      ExprResult Inserter = StdCall("inserter", InserterArgs);
+      if (Inserter.isInvalid())
+        return StmtError();
+      ExprResult End = BuildBinOp(S, Loc, BO_Add, ParamRef(1), ParamRef(0));
+      if (End.isInvalid())
+        return StmtError();
+      Expr *CopyArgs[] = {ParamRef(1), End.get(), Inserter.get()};
+      Call = StdCall("copy", CopyArgs);
+    }
+    if (Call.isInvalid())
+      return StmtError();
+    Call = ActOnFinishFullExpr(Call.get(), Loc, /*DiscardedValue=*/true);
+    return Call.isUsable() ? StmtResult(Call.get()) : StmtError();
+  }
+
+  ParmVarDecl *P = Info.Parameter;
+  auto *Local =
+      VarDecl::Create(Context, FD, P->getBeginLoc(), Loc, P->getIdentifier(),
+                      P->getOriginalType(), P->getTypeSourceInfo(), SC_None);
+  for (const Attr *A : P->attrs())
+    Local->addAttr(A->clone(Context));
+  if (Local->getIdentifier())
+    PushOnScopeChains(Local, S);
+  else
+    FD->addDecl(Local);
+  CheckVariableDeclarationType(Local);
+
+  ExprResult End = BuildBinOp(S, Loc, BO_Add, ParamRef(1), ParamRef(0));
+  if (End.isInvalid())
+    return StmtError();
+  Expr *Args[] = {ParamRef(1), End.get()};
+  ExprResult Init = ActOnParenListExpr(Loc, Loc, Args);
+  AddInitializerToDecl(Local, Init.get(), /*DirectInit=*/true);
+  FinalizeDeclaration(Local);
+  return new (Context) DeclStmt(DeclGroupRef(Local), Loc, Loc);
 }
 
 void Sema::CheckMain(FunctionDecl *FD, const DeclSpec &DS) {

@@ -1190,6 +1190,12 @@ StmtResult Parser::ParseCompoundStatementBody(bool isStmtExpr) {
       Stmts.push_back(R.get());
   }
 
+  if (getLangOpts().MainEvent) {
+    StmtResult Startup = Actions.BuildMainEventStartup(getCurScope());
+    if (Startup.isUsable())
+      Stmts.push_back(Startup.get());
+  }
+
   ParsedStmtContext SubStmtCtx =
       ParsedStmtContext::Compound |
       (isStmtExpr ? ParsedStmtContext::InStmtExpr : ParsedStmtContext());

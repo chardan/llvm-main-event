@@ -4106,6 +4106,19 @@ public:
   bool canFullyTypeCheckRedeclaration(ValueDecl *NewD, ValueDecl *OldD,
                                       QualType NewT, QualType OldT);
   void CheckMain(FunctionDecl *FD, const DeclSpec &D);
+
+  struct MainEventInfo {
+    ParmVarDecl *Parameter = nullptr;
+    Expr *Object = nullptr;
+  };
+  llvm::DenseMap<FunctionDecl *, MainEventInfo> PendingMainEvents;
+
+  /// A deferred object's name is visible only after the body is entered.
+  void ActOnMainEventParameter(Scope *S, ParmVarDecl *Parameter);
+
+  /// Build the requested declaration or invocation in main's body scope.
+  StmtResult BuildMainEventStartup(Scope *S);
+
   void CheckMSVCRTEntryPoint(FunctionDecl *FD);
 
   /// Returns an implicit CodeSegAttr if a __declspec(code_seg) is found on a

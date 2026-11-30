@@ -1446,6 +1446,9 @@ struct DeclaratorChunk {
     /// declarator.
     unsigned NumParams;
 
+    /// Existing object named by the experimental main(object) form.
+    Expr *MainEventObject;
+
     /// NumExceptionsOrDecls - This is the number of types in the
     /// dynamic-exception-decl, if the function has one. In C, this is the
     /// number of declarations in the function prototype.

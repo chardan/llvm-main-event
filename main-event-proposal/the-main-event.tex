@@ -1,0 +1,849 @@
+% Converted from the-main-event.texi; edit this file directly.
+% Build with: make
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\geometry{margin=2.25cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6\baselineskip}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+
+\definecolor{linkcolor}{RGB}{24,79,102}
+\hypersetup{
+  colorlinks=true,
+  allcolors=linkcolor,
+  bookmarksnumbered=true,
+  pdftitle={The main() Event},
+  pdfauthor={Jesse Williamson}
+}
+\newcommand{\tcode}[1]{\texttt{#1}}
+\lstset{
+  language=C++,
+  basicstyle=\small\ttfamily,
+  keywordstyle=\bfseries,
+  commentstyle=\color{black!60},
+  stringstyle=\color{linkcolor},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=4,
+  frame=single,
+  framerule=0.2pt,
+  rulecolor=\color{black!20},
+  framesep=5pt,
+  aboveskip=0.8\baselineskip,
+  belowskip=0.8\baselineskip
+}
+\lstnewenvironment{codeblock}{\nopagebreak[4]\noindent\minipage{\linewidth}}{\endminipage}
+
+\title{The \texorpdfstring{\texttt{main()}}{main()} Event}
+\author{Jesse Williamson\\
+  \small\href{mailto:nerd.cpp@gmail.com}{nerd.cpp@gmail.com}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{tabular}{@{}ll@{}}
+Document number: & PnnnnR0 \\
+Date: & 2026-11-27 \\
+Audience: & Language Evolution Working Group
+\end{tabular}
+
+\section{Introduction}
+
+Students learning C++ use containers, strings, and ranges. When they write a program that accepts
+command-line arguments, however, they encounter an argument count and pointers to character arrays.
+Experienced programmers commonly convert this representation into a container or pass it to an
+argument-parsing library before doing anything else.
+
+This proposal introduces \emph{argument binding for \tcode{main}}: the programmer expresses that
+initial operation in \tcode{main}'s header by declaring an argument object or naming an existing
+entity. The language specifies the corresponding declaration or expression-statement as if it
+were the first statement in the body. Ordinary C++ determines whether the operation is valid and
+what it does.
+
+The design aims to preserve the meaning of the corresponding handwritten code with minimal changes
+to the language. The declaration form creates a body-local object; the existing-entity form
+invokes or inserts into the named entity. \tcode{main} remains a special, non-template function,
+and no new Standard Library component or prescribed argument-container type is required.
+
+For example, a program can declare its argument container directly:
+
+\begin{codeblock}
+#include <print>
+#include <string_view>
+#include <vector>
+
+using namespace std;
+
+int main(const vector<string_view> args)
+{
+ println("{}", args);
+}
+\end{codeblock}
+
+This has the same effect as the familiar conversion at the start of a classical \tcode{main}:
+
+\begin{codeblock}
+#include <print>
+#include <string_view>
+#include <vector>
+
+using namespace std;
+
+int main(int argc, char **argv)
+{
+ const vector<string_view> args(argv, argv + argc);
+
+ println("{}", args);
+}
+\end{codeblock}
+
+An existing object can also be used. The following is a separate program:
+
+\begin{codeblock}
+#include <forward_list>
+#include <print>
+#include <ranges>
+#include <string>
+
+std::forward_list<std::string> args;
+
+int main(args) {
+    std::println("{} arguments", std::ranges::distance(args));
+}
+\end{codeblock}
+
+An existing callable, such as a parser object or a named lambda, instead receives a call with the
+native argument count and argument vector:
+
+\begin{codeblock}
+argument_parser args; // a type supplied by the program or a library
+
+int main(args) {
+    // Use args's parsed state.
+}
+\end{codeblock}
+
+Each example is a separate program. The new forms do not permit overloading \tcode{main}, and the
+classical forms remain available. Later fragments omit includes and library-specific declarations
+where they are incidental to the example.
+
+\section{Motivation and Scope}
+
+The goals of this language change are:
+
+\begin{enumerate}
+\item Make command-line arguments usable through familiar containers and strings from the first
+program that needs them. Teaching those abstractions need not immediately require explaining their
+conversion from the native argument representation.
+
+\item Remove repetitive entry-point boilerplate for experienced users and argument-parsing
+libraries, while retaining the behavior of explicitly written C++.
+
+\item Let programs choose ownership, mutability, allocation, parsing, and error-handling policies
+through their types and objects. A standard argument representation is not required.
+\end{enumerate}
+
+The declaration form also permits a library type with a suitable iterator-pair constructor:
+
+\begin{codeblock}
+int main(argument_parser args) {
+    // Use the parsed arguments immediately.
+}
+\end{codeblock}
+
+The scope is program entry in a hosted C++ implementation. Existing entry forms and their
+implementation-defined behavior are preserved. Platform-specific startup data, character encoding
+conversion, general expressions in the header, and new library types are outside the proposal's
+scope. Possible implementation extensions are discussed in Section~\ref{sec:extensions}.
+
+The motivation overlaps with Erich Keane's P0781R0~\cite{keane2017}. This proposal concentrates on
+user-chosen types and ordinary initialization or invocation, rather than choosing one argument
+representation for all programs.
+
+\section{Impact on the Standard}
+
+The language changes are localized to recognizing the additional forms of \tcode{main},
+classifying their header contents, and specifying the resulting body-local declaration or
+expression-statement. The existing-entity form requires syntax beyond an ordinary function parameter
+list. Scope and declaration correspondence also need explicit wording.
+
+No Standard Library additions are required. The proposal retains the prohibition on a global
+function template named \tcode{main}. A chosen argument type such as
+\tcode{std::vector<std::string>} may be a class-template specialization without making
+\tcode{main} itself a template.
+
+The C++26 working draft N5046 is the reference for existing rules in this paper~\cite{cpp26}.
+Its \tcode{[basic.start.main]} permits implementation-defined types of \tcode{main} within stated
+constraints and requires support for the two classical forms. The proposal adds portable forms
+while preserving that existing latitude. The declared return type remains \tcode{int}. Reaching
+the end of the body still has the effect of returning zero, and the other restrictions on
+\tcode{main} continue to apply.
+
+An implementation can retain its native entry-point ABI and generate the required operation in the
+entry function. A separate wrapper or thunk is an implementation choice. The semantic rule does
+not require an intermediate object, an additional copy or move, or any work beyond the corresponding
+handwritten declaration or expression.
+
+\section{Design Decisions}
+
+\subsection{The As-If-Written Rule}
+\label{sec:as-if-written}
+
+For each new form, the specified declaration or expression-statement is treated as the first
+statement in \tcode{main}'s body compound-statement. For a function-try-block, it is the first
+statement in the protected compound-statement. This placement determines scope, lifetime, and
+exception handling.
+
+In the expansions below, \tcode{argc} and \tcode{argv} are exposition-only names for the native
+startup inputs. Implementations must not introduce visible names that shadow or otherwise change
+lookup of names in the user's program.
+
+The iterator range is \tcode{[argv, argv + argc)}. It includes the program-name entry when
+\tcode{argc} is nonzero and excludes the terminating null pointer. The invocation form
+uses the familiar count-and-vector order, \tcode{(argc, argv)}.
+
+After selecting the operation, ordinary C++ rules govern overload resolution, access, constraints,
+initialization, temporaries, destruction, exceptions, and diagnostics. Invalid generated code makes
+the program ill-formed. The mechanism does not search for another operation merely because the
+selected operation fails to compile.
+
+\subsection{Argument Object Construction}
+\label{sec:construction}
+
+A header declaration such as:
+
+\begin{codeblock}
+int main(std::list<std::string> args) {
+    // user body
+}
+\end{codeblock}
+
+specifies the equivalent body:
+
+\begin{codeblock}
+int main(int argc, char** argv) {
+    std::list<std::string> args(argv, argv + argc);
+    // user body
+}
+\end{codeblock}
+
+The declared type is used directly. In particular:
+
+\begin{codeblock}
+int main(const T turkey) {
+    // turkey is const here.
+}
+\end{codeblock}
+
+specifies the local declaration \tcode{const T turkey(argv, argv + argc);}. The definition's
+declared type determines the local object's constness. For a non-const \tcode{T}, \tcode{const T}
+creates a const object and \tcode{T} creates a non-const object. Both are constructed directly
+in place, without an intermediate copy or move.
+
+The declaration in the header denotes a body-local object, rather than an ordinary function
+parameter. Its name has the scope of the corresponding local declaration, and its object is
+destroyed according to the usual block-exit rules. Initialization is deferred until the start of
+the body.
+
+Parenthesized direct initialization is intentional. Braced initialization could select an overload
+taking an initializer list instead. Ordinary overload resolution applies to exactly the specified
+iterator pair.
+
+\subsection{Unnamed Argument Objects}
+
+The declaration may omit its name, just as classical \tcode{main} parameters may be unnamed:
+
+\begin{codeblock}
+int main(int, char**) {} // already valid
+
+// An alternative definition using the new form:
+int main(const std::forward_list<std::string>) {}
+\end{codeblock}
+
+In the new form, an unnamed automatic object is constructed and has the same lifetime as in the
+named form. No name such as \tcode{args} is introduced. In particular, the object is not a
+temporary destroyed at the end of a \tcode{T(argv, argv + argc);} expression-statement.
+
+For named declarations, \tcode{args} is only a convention: \tcode{turkey} or any other permitted
+identifier works. A conflicting declaration in the body is subject to ordinary local declaration
+rules.
+
+\subsection{Invocation of an Existing Entity}
+\label{sec:invocation}
+
+A bare, possibly qualified, name may select an existing callable:
+
+\begin{codeblock}
+argument_parser args;
+
+int main(args) {
+    // user body
+}
+\end{codeblock}
+
+The corresponding operation is exactly the expression-statement:
+
+\begin{codeblock}
+args(argc, argv);
+\end{codeblock}
+
+Its result is discarded, as in handwritten code. It is not interpreted as \tcode{main}'s return
+value, converted to an exit status, or automatically checked for a failure value. Normal diagnostic
+rules, including those for a discarded \tcode{[[nodiscard]]} result, apply.
+
+Invocation takes precedence over insertion for a function or a pointer or reference to a function.
+It also takes precedence for a class object with a call operator or a non-explicit conversion to a
+function pointer, a reference to a function, or a reference to a function pointer.
+Selection does not depend on whether the particular call is valid. A wrong argument list, a private
+or deleted call operator, or an unsatisfied constraint produces its ordinary diagnostic; it does
+not cause a fallback to insertion.
+
+The name continues to denote the existing entity. No new reference variable or alias is introduced.
+For example, \tcode{main(app::args)} operates on \tcode{app::args}; it does not introduce an
+unqualified name \tcode{args} into the body. A declaration of the entity must already be visible.
+If the entity is an object, its initialization, storage duration, and destruction remain governed
+by ordinary C++ rules.
+
+A named lambda is an existing callable object. It can adapt another parser's interface or capture
+configuration while retaining the same invocation rule.
+
+\subsection{Insertion into an Existing Object}
+\label{sec:insertion}
+
+When invocation is not selected, an existing class object receives the arguments through insertion.
+For example:
+
+\begin{codeblock}
+#include <algorithm>
+#include <iterator>
+#include <list>
+#include <string>
+
+std::list<std::string> args;
+
+int main(args) {
+    // user body
+}
+\end{codeblock}
+
+has the following first statement:
+
+\begin{codeblock}
+std::copy(argv, argv + argc,
+          std::inserter(args, std::begin(args)));
+\end{codeblock}
+
+For an object whose type has a \tcode{before\_begin} member, the selected operation
+instead uses its forward-insertion interface:
+
+\begin{codeblock}
+args.insert_after(args.before_begin(), argv, argv + argc);
+\end{codeblock}
+
+This supports \tcode{std::forward\_list} and user-defined types with that interface without naming
+particular container types in the language rule. Selection is based on the presence of the member;
+the resulting expression is then checked normally. An invalid selected expression makes the program
+ill-formed, with no fallback to the other insertion expression.
+
+For the standard sequence types illustrated here, the arguments are prepended in their original
+order, preserving any existing elements after them. Existing contents are not cleared or replaced.
+The object's allocator and other state are retained. A const existing sequence that cannot be
+modified is ill-formed under the same rules as an explicitly written insertion.
+
+Required library declarations must be visible. In particular, the \tcode{std::copy} expansion
+requires the appropriate declarations from \tcode{<algorithm>} and \tcode{<iterator>}. The feature
+does not synthesize includes or imports or provide hidden versions of those functions.
+
+\section{Error Handling}
+\label{sec:errors}
+
+A function-try-block can handle exceptions from the injected operation, just as it can from a
+handwritten first statement:
+
+\begin{codeblock}
+int main(argument_parser args) try {
+    run(args);
+} catch (const parse_error& error) {
+    report(error);
+    return 2;
+}
+\end{codeblock}
+
+The body-local \tcode{args} is not in scope in the handler. Destruction and unwinding follow ordinary
+rules, including the handling of exceptions from destructors on exit from the protected block.
+The function-try-block does not cover initialization or destruction of unrelated non-local objects.
+
+Libraries can also represent failure in their own object state:
+
+\begin{codeblock}
+argument_parser args;
+
+int main(args) {
+    if (args.failed())
+        return 2;
+    run(args);
+}
+\end{codeblock}
+
+An existing object can be configured with a callback before it is used by \tcode{main}:
+
+\begin{codeblock}
+magic_args args([](error_t error) {
+    report(error);
+});
+
+int main(args) {
+    if (args.failed())
+        return 2;
+    run(args);
+}
+\end{codeblock}
+
+Here \tcode{magic\_args} defines both the meaning of its callback and how its call operator records
+failure. Such a library can catch a parsing exception internally and allow the body to continue
+with an explicit failure state. A named lambda can provide the same adaptation.
+
+These policies belong to the program and its libraries. The language neither imposes one policy
+nor automatically handles an \tcode{expected}-like result returned from the injected call. A
+function-try-block handler cannot resume at a failed initialization; code needing that recovery
+strategy can use a callable adapter or retain the classical form of \tcode{main}.
+
+\section{Contracts, Scope, and Lifetime}
+\label{sec:contracts}
+
+Contracts apply to \tcode{main}. N5046 \tcode{[basic.start.main]} explicitly mentions evaluation
+of \tcode{main}'s postcondition assertions on return~\cite{cpp26}. This proposal preserves
+existing function-contract timing and violation-handling rules.
+
+An assertion about the initialized argument object can be placed in the user body:
+
+\begin{codeblock}
+int main(const argument_parser args) {
+    contract_assert(args.valid());
+    run(args);
+}
+\end{codeblock}
+
+The injected declaration precedes this assertion. Body-local objects, including the argument object,
+are destroyed before function postconditions are evaluated, following \tcode{[stmt.return]}.
+The proposal does not extend their lifetime to make them available to those postconditions.
+
+For the existing-object form, contracts can name the existing object through ordinary lookup. A
+precondition observes its state before the injected operation; a postcondition on normal exit
+observes its state after that operation and the body, subject to ordinary side effects. The
+operation is not moved ahead of preconditions to give them parsed arguments.
+
+An existing object keeps its ordinary lifetime. The argument object created by the declaration
+form has automatic storage duration; references to it become dangling when its lifetime ends.
+
+\section{Special Cases and Other Considerations}
+
+\subsection{Allocators and Other Construction State}
+
+For the declaration form, the selected constructor determines allocator behavior:
+
+\begin{codeblock}
+int main(std::vector<StrT, AllocT> args) {
+    // ...
+}
+
+// Corresponding declaration:
+// std::vector<StrT, AllocT> args(argv, argv + argc);
+\end{codeblock}
+
+For \tcode{std::vector}, the iterator-pair constructor's default allocator argument is used. No
+additional allocator discovery or propagation rule is proposed. A user-defined type can supply
+different construction behavior through its own constructor.
+
+The existing-object form preserves whatever allocator or other configuration was used to construct
+that object. This is also useful for parser settings, callbacks, and application-specific state.
+Population still occurs at the start of \tcode{main}'s body; it does not change an existing
+object's earlier initializer or make the populated state available to earlier startup code.
+
+\subsection{Views, Ownership, and Encoding}
+
+The chosen type determines copying and allocation. A container of \tcode{std::string} can own
+copies of the strings; a container of \tcode{std::string\_view} can instead store views. Neither
+choice is imposed by the language.
+
+A non-owning view of the native pointer sequence can use a compatible span type, for example:
+
+\begin{codeblock}
+int main(const std::span<char* const> args) {
+    // A view of the native pointers, without allocating an element array.
+}
+\end{codeblock}
+
+The mechanism passes the native argument representation to the selected operation. It does not
+transcode strings, infer a terminal encoding, or recover information already lost during conversion
+by the execution environment. Platform-specific representations remain a separate concern.
+
+\section{Discussion}
+
+\subsection{Implementation and Declaration Consistency}
+\label{sec:declarations}
+
+An implementation first distinguishes an existing entry form, a deferred declaration, and an
+existing-entity name. For the existing-entity form it classifies the call or insertion operation,
+then performs ordinary semantic analysis of the selected declaration or expression. This avoids
+maintaining a table of supported container types or providing a second set of capability checks.
+
+The declaration form requires the program to specify the argument type. Constraints on the selected
+constructor, or on the selected call operator in the existing-entity form, are checked through
+ordinary overload resolution.
+
+Any lowering to a common native entry signature must preserve source-level declaration
+consistency. Parameter names remain irrelevant to declaration correspondence. The normal treatment of
+top-level cv-qualifiers in corresponding function declarations is retained, while the definition
+determines the body-local object's actual type. For example:
+
+\begin{codeblock}
+int main(T);
+int main(const T args) {
+    // The declarations correspond; args is a const local object.
+}
+\end{codeblock}
+
+\subsection{Implementation Experience}
+
+Experimental implementations in Clang and GCC exercise direct construction, invocation of existing
+entities, sequence insertion including forward insertion, const and unnamed argument objects,
+function-try-blocks, and source declaration consistency. Both preserve the source form when lowering
+to the native entry signature, including across precompiled headers.
+
+The GCC implementation also exercises C++26 contracts: preconditions precede the generated
+operation, and destruction of body-local objects precedes postconditions. It checks that deferred
+names remain outside contract scope and that postconditions apply to a normal return from a
+function-try-block handler. The Clang checkout used for the prototype does not implement contracts.
+
+These experiments demonstrate implementation approaches and test the intended semantics. Complete
+standard wording remains to be prepared.
+
+\subsection{Other Approaches}
+
+P0781R0 discusses several possible representations and suggests an
+\tcode{std::initializer\_list} of \tcode{std::string\_view} elements, with special compiler support
+to create it; it also considers \tcode{array\_view}~\cite{keane2017}. This proposal instead lets each program
+select a type or configure an existing object, and defines the work in terms of ordinary C++
+operations. It does not select a universal argument type or require special construction support
+for a particular Standard Library representation.
+
+This leaves teachers and library authors a choice of recommended types. A course can consistently
+use \tcode{std::vector<std::string>}, while a parsing library or a program with stricter allocation
+requirements can use a different type without a new language feature for each choice.
+
+\subsection{Design Questions}
+
+\subsubsection*{Does this increase startup cost?}
+
+The required behavior is the selected handwritten operation. A program choosing an owning
+container pays for its normal construction; a program choosing a non-owning view or a callable
+adapter pays for that operation instead. Classical \tcode{main} remains available.
+
+\subsubsection*{Do we lose control over errors?}
+
+A function-try-block covers the generated first statement. Libraries can use exceptions, callbacks,
+or stored error state, and a callable adapter can implement recovery before the user body proceeds.
+The feature adds no automatic failure-to-exit-status conversion. Programs wanting to spell out
+initialization and recovery at another point can use the classical entry form.
+
+\subsubsection*{Does this shift teaching complexity to containers and strings?}
+
+Yes, and that is intentional. Those abstractions are already central to contemporary C++ teaching
+and practice. Argument handling can reinforce them instead of immediately requiring a separate
+lesson on pointer arrays and null-terminated strings. Improving teachability is also discussed in
+the committee's direction paper~\cite{direction2022}.
+
+\subsubsection*{Open question: should fixed-size aggregates be supported directly?}
+
+Direct binding to fixed-size aggregates such as \tcode{std::array} remains an open question.
+Under the current rules, \tcode{std::array<std::string\_view, N>} cannot be initialized from the
+native iterator pair by the specified parenthesized direct initialization, so that declaration
+form is ill-formed. Direct support would require an additional initialization rule and a policy
+for argument counts that differ from the fixed size; the argument range includes the program-name
+entry when \tcode{argc} is nonzero. No special initialization or argument-count policy for these
+types is proposed here.
+
+An array-backed user-defined type with an iterator-pair constructor, or a callable adapter that
+fills fixed storage, already fits the proposed rules without additional compiler support. Direct
+aggregate support would concern the generated initialization and need not change the native
+startup ABI.
+
+\subsubsection*{For discussion: how naturally can the native arguments be viewed?}
+
+Alongside fixed-size aggregates, consider a library-defined type that presents the native arguments
+as a lazy range of \tcode{std::string\_view} values. The adapter in
+Appendix~\ref{app:argument-view} does not copy the native pointer array or the argument strings,
+allocates no dynamic storage, and writes to neither array. It stores only a small amount of view
+state and creates temporary \tcode{string\_view} values as elements are accessed.
+
+This does not mean that it does no work. In this example, each dereference determines the selected
+string's length by scanning for its null terminator; repeated accesses can repeat that work.
+The adapter also constructs and copies view metadata in the ordinary way.
+
+While the scaffolding needed to package this simple operation as a named argument type is
+slightly absurd, it might also be desirable to supply a standard \tcode{arg\_t}. This type would
+be required to not introduce overhead. The direct \tcode{std::span<std::string\_view>} spelling 
+cannot supply the missing view objects, so a library adapter could provide them on demand. This 
+is an example for further discussion of library ergonomics alongside the \tcode{std::array} 
+question.
+
+Appendix~\ref{app:argument-view} gives a possible implementation of an adapter named \tcode{arg\_t}.
+The example is for discussion only; neither a standard \tcode{arg\_t} nor its interface is proposed
+by this paper.
+
+\section{Ill-Formed Uses}
+\label{sec:ill-formed}
+
+The preceding examples illustrate the intended uses. The following forms do not work under the
+proposed rules, for the same reasons that the corresponding declarations or expressions would
+fail in handwritten code, or because they do not use the proposed syntax.
+
+\subsection{Initialization Must Be Valid}
+
+This declaration is ill-formed:
+
+\begin{codeblock}
+int main(std::vector<std::string>& args) {}
+
+// Corresponding invalid local initialization:
+// std::vector<std::string>& args(argv, argv + argc);
+\end{codeblock}
+
+An inaccessible constructor or an unsatisfied constructor constraint is likewise diagnosed by
+ordinary semantic analysis. No separate capability test is needed.
+
+\subsection{The Argument Name Has Body Scope}
+\label{sec:deferred-name-scope}
+
+The declaration form introduces a body-local name. It is not in scope in a \tcode{noexcept}
+specifier, a trailing return type, function preconditions or postconditions, or function-try-block
+handlers. Ordinary lookup can still find an outer declaration with the same name in those contexts.
+For example, in the absence of another visible declaration of \tcode{args}, this is ill-formed:
+
+\begin{codeblock}
+int main(const argument_parser args)
+    pre (args.valid()) // error: the deferred local is not in scope here
+{
+}
+\end{codeblock}
+
+An assertion in the user body can use the initialized object, as shown in
+Section~\ref{sec:contracts}.
+
+\subsection{A View Must Match Its Element Type}
+
+An argument declaration using \tcode{std::span<std::string\_view>} is ill-formed: that span type
+is not directly constructible from the native \tcode{char**} iterator pair. The underlying objects
+are pointers, not \tcode{string\_view} objects. A library can supply a lazy
+adapting view or provide storage for actual \tcode{string\_view} elements, but the compiler does
+not silently create that representation.
+
+\subsection{Declarations Must Correspond}
+
+Given distinct class types \tcode{A} and \tcode{B}, these declarations conflict:
+
+\begin{codeblock}
+int main(A);
+int main(B args) {} // conflicting declarations
+\end{codeblock}
+
+They must not become compatible merely because both would lower to the same ABI. Similarly,
+declaring the classical two-parameter form does not make a different deferred-declaration form
+compatible with it. A compatible redeclaration is shown in Section~\ref{sec:declarations}.
+
+\subsection{The Existing-Entity Form Requires a Name}
+
+The existing-entity form accepts a bare, possibly qualified, name. A general iterator-expression
+form such as \tcode{main(begin(args))} is outside this proposal.
+
+\section{Possible Extensions (Not Proposed)}
+\label{sec:extensions}
+
+Existing implementation-defined entry forms are unaffected. Implementations might explore
+analogous initialization using additional startup arguments, for example the schematic declaration:
+
+\begin{codeblock}
+const T turkey(argv, argc + argv, OtherParamsToMain...);
+\end{codeblock}
+
+This illustrates an implementation-defined extension that remains permitted by the existing
+latitude for entry forms. It is a suggestion for experimentation, not an additional portable form
+or a requirement of this proposal. No environment-pointer protocol or automatic selection among
+native startup signatures is specified.
+
+A standard argument-container type is also outside this proposal.
+
+\section{Technical Specification (Semantic Draft)}
+\label{sec:semantics}
+
+The following records the intended semantic changes. Complete grammar and clause-by-clause Core
+wording remain to be prepared; this section is not presented as final standard wording.
+
+\begin{enumerate}
+\item Retain the existing rules for classical and otherwise-permitted implementation-defined forms
+of \tcode{main}, including the existing restrictions on the function. The new forms do not
+permit overloads or a function template named \tcode{main}.
+
+\item Add a form with one deferred object declaration in the header, with an optional name. Its
+type must be determined from that declaration; no argument-container type is inferred from the
+startup arguments. A named declaration corresponds to direct initialization of a body-local object
+of the declared type from \tcode{argv} and \tcode{argv + argc}. An unnamed declaration creates an
+unnamed object with the same initialization and block lifetime.
+
+\item Add a form with a bare, possibly qualified, name denoting an existing entity. Perform ordinary
+lookup to identify it. Do not create a new reference or local alias.
+
+\item For that entity, select invocation according to Section~\ref{sec:invocation}. Otherwise,
+for a class type with a \tcode{before\_begin} member select the forward-insertion expression in
+Section~\ref{sec:insertion}; for other class types select the
+\tcode{std::copy}/\tcode{std::inserter} expression in that section. A non-class entity for which
+invocation is not selected is ill-formed. Invalid selected operations are ill-formed; selection
+does not retry on a semantic error.
+
+\item Place the selected declaration or expression-statement first in the body's compound-statement,
+including the protected compound-statement of a function-try-block. The generated operation has
+the ordinary semantic effects of code written there, including access checks, discarded-result
+diagnostics, temporary destruction, and exception propagation. Required library declarations must
+be visible.
+
+\item Preserve the user's name lookup. References to native startup inputs in these rules are
+exposition-only and introduce no visible declarations named \tcode{argc} or \tcode{argv}. The
+deferred object's name has the body-local scope described in Section~\ref{sec:deferred-name-scope}.
+
+\item Retain existing contract evaluation order, block-exit behavior, and \tcode{main}'s return
+semantics. The generated declaration or expression-statement occurs after function preconditions.
+No new error policy, constness adaptation, or lifetime extension is introduced.
+
+\item Check correspondence of source declarations before any normalization to a common ABI. Distinct
+source forms must not silently merge because their generated entry signatures are the same. Precise
+correspondence wording, including repeated existing-entity declarations, remains part of the Core
+wording work.
+\end{enumerate}
+
+The possible extensions in Section~\ref{sec:extensions} are outside these proposed changes.
+
+\section{Acknowledgements}
+
+Thanks to Eric Niebler and Bjarne Stroustrup for discussing this in 2012; to Erich Keane for 
+early conversations, correspondence, and continued support; and to Jason Sikes for first 
+implementing this feature in 2026 and inspiring renewed effort.
+
+\begin{thebibliography}{9}
+\bibitem{keane2017}
+Erich Keane. ``A Modern C++ Signature for main.'' P0781R0, 2017.
+\newline
+\url{https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2017/p0781r0.html}
+
+\bibitem{direction2022}
+Hinnant, Orr, Stroustrup, Vandevoorde, and Wong.
+``Direction for ISO C++.'' P2000R3, 2021-12-22 (2022 mailing).
+\newline
+\url{https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p2000r3.pdf}
+
+\bibitem{cpp26}
+Thomas K\"oppe et al. \emph{Working Draft, Programming Languages --- C++.} N5046, 2026-05-12.
+References in this paper use stable clause labels, in particular \tcode{[basic.start.main]},
+\tcode{[stmt.return]}, \tcode{[dcl.contract.func]}, and \tcode{[except.pre]}.
+\newline
+\url{https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2026/n5046.pdf}
+\end{thebibliography}
+
+\appendix
+\section{A Possible Library Adapter (Not Proposed)}
+\label{app:argument-view}
+
+The basic adaptation is a short pipeline over the native pointer array. Each access returns a
+\tcode{string\_view} referring to the original characters:
+
+\begin{codeblock}
+#include <print>
+#include <ranges>
+#include <span>
+#include <string_view>
+
+using namespace std;
+
+int main(int argc, char **argv)
+{
+ auto args = span<char* const>(argv, argv + argc)
+           | views::transform([](const char *text) { return string_view{text}; });
+
+ println("{}", args);
+}
+\end{codeblock}
+
+To use that representation directly in \tcode{main}'s header, a library can package it in a type
+with the required iterator-pair constructor. Here \tcode{arg\_t} is an illustrative library adapter,
+not a proposed Standard Library type. The following is a complete alternative program:
+
+\begin{codeblock}
+#include <print>
+#include <ranges>
+#include <span>
+#include <string_view>
+
+using namespace std;
+
+struct as_string_view
+{
+ string_view operator()(const char *text) const
+ {
+  return string_view{text};
+ }
+};
+
+class arg_t : public ranges::view_interface<arg_t>
+{
+ ranges::transform_view<span<char* const>, as_string_view> values;
+
+public:
+ arg_t(char **first, char **last)
+  : values(span<char* const>(first, last), as_string_view{})
+ {}
+
+ auto begin() const
+ {
+  return values.begin();
+ }
+
+ auto end() const
+ {
+  return values.end();
+ }
+};
+
+int main(const arg_t args)
+{
+ println("{}", args);
+}
+\end{codeblock}
+
+The argument object holds the adapting view for the duration of the body. Its const iteration
+interface yields \tcode{string\_view} values without materializing an array of them. Construction
+records the native range and the transformation; string-length calculation is deferred until
+access. The generated first statement remains exactly:
+
+\begin{center}
+\tcode{const arg\_t args(argv, argv + argc);}
+\end{center}
+
+The example illustrates what ordinary library code can express under the proposed rule and why
+the ergonomics of requesting this representation remain a useful topic for discussion.
+
+\end{document}

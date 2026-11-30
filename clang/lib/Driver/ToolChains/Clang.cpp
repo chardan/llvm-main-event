@@ -6815,6 +6815,7 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
   Args.AddLastArg(CmdArgs, options::OPT_fconstexpr_steps_EQ);
 
   Args.AddLastArg(CmdArgs, options::OPT_fexperimental_library);
+  Args.AddLastArg(CmdArgs, options::OPT_fmain_event);
 
   if (CLANG_USE_EXPERIMENTAL_CONST_INTERP) {
     Args.ClaimAllArgs(options::OPT_fexperimental_new_constant_interpreter);

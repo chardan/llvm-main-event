@@ -3181,6 +3181,16 @@ def Regparm : TypeAttr {
   let ASTNode = 0;
 }
 
+def MainEvent : Attr {
+  // Preserve the source entry form after lowering to the native main ABI.
+  // This is internal semantic data, including across PCH serialization.
+  let Spellings = [];
+  let Subjects = SubjectList<[Function]>;
+  let Args = [TypeArgument<"SourceType">, ExprArgument<"Object", 1>];
+  let SemaHandler = 0;
+  let Documentation = [InternalOnly];
+}
+
 def SwiftType : Attr {
   // This attribute has no spellings as it is only ever created implicitly
   // from API notes.
